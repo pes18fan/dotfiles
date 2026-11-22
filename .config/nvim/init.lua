@@ -153,6 +153,13 @@ do
             end
         })
 
+        -- Resize windows automatically when editor size changes
+        autocmd("VimResized", {
+            group = vim.api.nvim_create_augroup("window-autoresize", { clear = true }),
+            pattern = "*",
+            command = [[ wincmd = ]],
+        })
+
         -- Never expand tabs for Odin
         autocmd("FileType", {
             pattern = "odin",
@@ -200,8 +207,6 @@ do
     -- Split easily
     map("n", "<leader>-", ":split<CR>", { desc = "Split horizontally" })
     map("n", "<leader>\\", ":vsplit<CR>", { desc = "Split vertically" })
-
-    map("i", "<C-[>", "<Esc>")
 
     -- Double esc to go to normal mode from terminal
     map("t", "<Esc><Esc>", "<C-\\><C-n>")
@@ -417,10 +422,9 @@ do
         require("fidget").setup({
             notification = {
                 override_vim_notify = true,
-            }
+            },
         })
 
-        -- Completion
         local blink = require("blink.cmp")
         blink.setup({
             keymap = {
