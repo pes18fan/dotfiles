@@ -8,12 +8,16 @@ end
 if command --query nvim
     set --export EDITOR "nvim"
     set --export SUDO_EDITOR "nvim --clean"
-else
+else if command --query vim
     set --export EDITOR "vim"
     set --export SUDO_EDITOR "vim --clean"
+else
+    set --export EDITOR "vi"
 end
 
-set --export OPENER "xdg-open"
+if command --query xdg-open
+    set --export OPENER "xdg-open"
+end
 
 if command --query eza
     function ls --wraps="eza"
@@ -60,8 +64,7 @@ function lyd
     yadm enter lazygit
 end
 
-# Function to compile and run various types of source files, or to run a binary
-# (ELF) directly
+# Function to compile and run various types of source files
 # Only works for relative links
 # If extra arguments are passed, those will go to the compiler or interpreter
 function run
@@ -75,11 +78,6 @@ function run
         return 1
     end
 
-    if test "ELF" = (file -Lb $argv[1] | cut -d, -f1 | cut -d' ' -f1)
-        ./$argv[1]
-        return $status
-    end
-
     set -l ext (path extension $argv[1])
     set -l OUT (path basename -E $argv[1])
 
@@ -87,15 +85,15 @@ function run
         case .c
             require gcc; or return 1
 
-            gcc $argv[1] -o $OUT $argv[2..] && ./$OUT && rm -f $OUT
+            gcc $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
         case .cpp
             require g++; or return 1
 
-            g++ $argv[1] -o $OUT $argv[2..] && ./$OUT && rm -f $OUT
+            g++ $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
         case .odin
             require odin; or return 1
 
-            odin run $argv[1] -file $argv[2..] && rm -f $OUT
+            odin run $argv[1] -file $argv[2..] || rm -f $OUT
         case .lua
             require lua; or return 1
 
@@ -111,7 +109,7 @@ function run
         case .rs
             require rustc; or return 1
 
-            rustc $argv[1] $argv[2..] && ./$OUT && rm -f $OUT
+            rustc $argv[1] $argv[2..] && ./$OUT || rm -f $OUT
         case .dart
             require dart; or return 1
 
@@ -121,9 +119,13 @@ function run
             require zen; or return 1
 
             zen $argv[1] $argv[2..]
+        case .zig
+            require zig; or return 1
+
+            zig run $argv[1] $argv[2..]
         case "*"
             echo "$ext is not a filetype supported by run." 1>&2
-            echo "Available options: c, cpp, odin, lua, py, cr, rs, dart, zn" 1>&2
+            echo "Available options: c, cpp, odin, lua, py, cr, rs, dart, zn, zig" 1>&2
             return 1
     end
 end
@@ -144,8 +146,8 @@ end
 
 # Function to make a directory and switch to it
 # Simple but quite useful
-function mkcd
-    mkdir -p $argv[1]
+function mkcd --wraps="mkdir"
+    mkdir -p $argv[1] $argv[2..]
     and cd $argv[1]
 end
 
@@ -197,15 +199,9 @@ function scrsave
     echo "scratch workspace saved as ~/$destname!"
 end
 
-# Grab a cheatsheet of the provided topic
-function cht
-    curl -s "cht.sh/$argv[1]" | less -R
-end
-
 # get the ssh-agent variable
 set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
 
-# zoxide initialization
 if command --query zoxide
     zoxide init fish | source
 end
