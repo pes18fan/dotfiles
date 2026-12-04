@@ -219,6 +219,9 @@ do
     map("v", "<leader>y", [["+y]], { desc = "Yank to system clipboard (register \"+)" })
     map("n", "<leader>p", [["+p]], { desc = "Put from system clipboard (register \"+)" })
 
+    -- Make a more sane alternate file keybind
+    map("n", "<C-'>", "<C-^>", { desc = "Switch to alternate file" })
+
     -- Remove arrow keys
     -- Not really 'remaps' but more like 'unremaps'
     map("n", "<Up>", "<nop>")
@@ -345,18 +348,17 @@ do
 
     -- All plugins!
     vim.pack.add({
-        { src = gh "catppuccin/nvim",  name = "catppuccin" },                -- Cute theme :D
-        gh "lewis6991/gitsigns.nvim",                                        -- Git info in editor, staging hunks
-        gh "neovim/nvim-lspconfig",                                          -- LSP config defaults
-        { src = gh "saghen/blink.cmp", version = vim.version.range("1.*") }, -- Autocomplete
-        gh "nvim-lua/plenary.nvim",                                          -- Harpoon dep
-        { src = gh "ThePrimeagen/harpoon", version = "harpoon2" },           -- Quick switching between bufs
-        gh "j-hui/fidget.nvim",                                              -- Little eye candy for notifications :)
-        gh "nvim-mini/mini.icons",                                           -- Icon pack
-        gh "nvim-mini/mini.pick",                                            -- Fuzzy finder
-        gh "nvim-lualine/lualine.nvim",                                      -- Statusline
-        gh "stevearc/oil.nvim",                                              -- File explorer
-        gh "nvim-treesitter/nvim-treesitter",                                -- Overengineered syntax highlighting
+        { src = gh "saghen/blink.cmp", version = vim.version.range("1.*") },                   -- Autocomplete
+        { src = gh "catppuccin/nvim",  name = "catppuccin" },                                  -- Cute theme :D
+        gh "j-hui/fidget.nvim",                                                                -- Little eye candy for notifications :)
+        gh "lewis6991/gitsigns.nvim",                                                          -- Git info in editor, staging hunks
+        gh "nvim-lua/plenary.nvim", { src = gh "ThePrimeagen/harpoon", version = "harpoon2" }, -- Quick switching between bufs
+        gh "nvim-lualine/lualine.nvim",                                                        -- Statusline
+        gh "nvim-mini/mini.icons",                                                             -- Icon pack
+        gh "nvim-mini/mini.pick",                                                              -- Fuzzy finder
+        gh "neovim/nvim-lspconfig",                                                            -- LSP config defaults
+        gh "nvim-treesitter/nvim-treesitter",                                                  -- Overengineered syntax highlighting
+        gh "stevearc/oil.nvim",                                                                -- File explorer
     })
 
     -- Catppuccin, the goated theme
