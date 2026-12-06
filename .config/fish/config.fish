@@ -199,6 +199,42 @@ function scrsave
     echo "scratch workspace saved as ~/$destname!"
 end
 
+# https://xkcd.com/1168/
+function extract
+    if test -z "$argv[1]"
+        echo "need a file to extract!"
+        return 1
+    end
+
+    set -l f $argv[1]
+    # Need to do this to extract the 'whole extension' (like .tar.gz for foo.tar.gz)
+    set -l ext (string match -r '\..+$' -- (path basename $argv[1]))
+
+    switch "$ext"
+    case .tar.bz .tar.bz2 .tbz .tbz2
+        require tar; or return 1
+        tar xjvf "$f" $argv[2..]
+    case .tar.gz .tgz
+        require tar; or return 1
+        tar xzvf "$f" $argv[2..]
+    case .tar.xz .txz
+        require tar; or return 1
+        tar xJvf "$f" $argv[2..]
+    case .zip
+        require unzip; or return 1
+        unzip "$f" $argv[2..]
+    case .rar
+        require unrar; or return 1
+        unrar x "$f" $argv[2..]
+    case .7z
+        require 7z; or return 1
+        7z x "$f" $argv[2..]
+    case '*'
+        echo "I dunno how to extract a $ext file"
+        return 1
+    end
+end
+
 # get the ssh-agent variable
 set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
 
