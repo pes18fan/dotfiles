@@ -201,37 +201,62 @@ end
 
 # https://xkcd.com/1168/
 function extract
-    if test -z "$argv[1]"
-        echo "need a file to extract!"
+    argparse 'd/directory=' 'h/help' -- $argv
+    or return
+
+    if set -q _flag_h
+        echo "usage: extract [-h | --help] [-d | --directory DIR]"
+        return 0
+    end
+
+    if test (count $argv) -eq 0
+        echo "extract what?"
         return 1
     end
 
     set -l f $argv[1]
+    set -l rest $argv[2..]
     # Need to do this to extract the 'whole extension' (like .tar.gz for foo.tar.gz)
     set -l ext (string match -r '\..+$' -- (path basename $argv[1]))
+
+    if not test -e "$f"
+        echo "can't find the file '$f'!"
+        return 1
+    end
+
+    if set -q _flag_d
+        mkdir -p "$_flag_d"; or return 1
+        cp "$f" "$_flag_d"
+        pushd "$_flag_d"
+    end
 
     switch "$ext"
     case .tar.bz .tar.bz2 .tbz .tbz2
         require tar; or return 1
-        tar xjvf "$f" $argv[2..]
+        tar xjvf "$f" $rest
     case .tar.gz .tgz
         require tar; or return 1
-        tar xzvf "$f" $argv[2..]
+        tar xzvf "$f" $rest
     case .tar.xz .txz
         require tar; or return 1
-        tar xJvf "$f" $argv[2..]
+        tar xJvf "$f" $rest
     case .zip
         require unzip; or return 1
-        unzip "$f" $argv[2..]
+        unzip "$f" $rest
     case .rar
         require unrar; or return 1
-        unrar x "$f" $argv[2..]
+        unrar x "$f" $rest
     case .7z
         require 7z; or return 1
-        7z x "$f" $argv[2..]
+        7z x "$f" $rest
     case '*'
         echo "I dunno how to extract a $ext file"
         return 1
+    end
+
+    if set -q _flag_d
+        rm -f "$f"
+        popd
     end
 end
 
