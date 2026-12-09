@@ -4,6 +4,7 @@
 
 -- Some aliases --
 local map = vim.keymap.set
+local augroup = vim.api.nvim_create_augroup
 local autocmd = vim.api.nvim_create_autocmd
 local command = vim.api.nvim_create_user_command
 
@@ -22,57 +23,41 @@ do
     vim.o.tabstop = 4
     vim.o.softtabstop = 4
     vim.o.shiftwidth = 4
-    vim.o.expandtab = true  -- Turn tabs into spaces?
-    vim.o.list = true       -- Show tabs and spaces explicitly
+    vim.o.expandtab = true -- Turn tabs into spaces
+    vim.o.list = true      -- Show tabs and spaces explicitly
+    vim.o.smartindent = true
+    vim.o.autoindent = true
+    vim.o.breakindent = true
 
+    -- Search options
     vim.o.ignorecase = true -- Make search not be case-sensitive
     vim.o.smartcase = true  -- ..unless a capital letter is in search
     vim.o.infercase = true
+    vim.o.hlsearch = false  -- Highlight search queries
+    vim.o.incsearch = true  -- Show search matches while typing search query
 
-    vim.o.smartindent = true
-    vim.o.autoindent = true
-
-    vim.o.wrap = false -- Don't use word wrapping
-
-    -- Highlight search queries
-    vim.o.hlsearch = false
-    vim.o.incsearch = true
-
-    vim.o.breakindent = true
-
-    -- Use proper terminal colors
-    vim.o.termguicolors = true
-
-    -- Never have less than 12 characters at the bottom or top
-    vim.o.scrolloff = 12
-
-    vim.o.updatetime = 250
-    vim.o.timeoutlen = 300
-
+    -- Misc visual
+    vim.o.wrap = false         -- Don't use word wrapping
+    vim.o.termguicolors = true -- Use proper terminal colors
+    vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top
     vim.o.colorcolumn = "80"
-
-    vim.o.switchbuf = "useopen"
-    vim.o.undofile = true -- Allow persistent undo
-
-    -- Highlight the line the cursor is on
-    vim.o.cursorline = true
-
-    -- Don't show mode in cmdline, statusline already shows it
-    vim.o.showmode = false
-
-    vim.o.splitbelow = true -- Splitting puts the window below
-    vim.o.splitright = true -- Vsplit puts the window to the right
-    vim.o.splitkeep = "screen"
-
+    vim.o.cursorline = true    -- Highlight the line the cursor is on
+    vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it
     vim.o.signcolumn = "yes"
     vim.o.winborder = "single" -- set border for floating windows
     vim.o.pumborder = "single" -- border for popup menu
 
-    -- If performing an operation that would fail (like :q on an unsaved file),
-    -- instead of just failing ask if you wanna save the file first
-    vim.o.confirm = true
-
-    vim.o.exrc = true -- Project-local configs
+    -- Misc others
+    vim.o.updatetime = 50
+    vim.o.timeoutlen = 300
+    vim.o.switchbuf = "useopen"
+    vim.o.undofile = true             -- Allow persistent undo
+    vim.o.jumpoptions = "clean,stack" -- Make jumplist a stack
+    vim.o.splitbelow = true           -- Splitting puts the window below
+    vim.o.splitright = true           -- Vsplit puts the window to the right
+    vim.o.splitkeep = "screen"
+    vim.o.confirm = true              -- If attempting to close an unsaved file ask if you wanna save it
+    vim.o.exrc = true                 -- Project-local configs
 
     -- Some commands to interact with vim.pack easier
     -- TODO: remove when neovim 0.13 comes out, it has these natively
@@ -112,10 +97,30 @@ do
         -- Highlight when yanking text, very cool
         autocmd("TextYankPost", {
             desc = "Highlight when yanking text",
-            group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
+            group = augroup("highlight-yank", { clear = true }),
             callback = function()
                 vim.hl.on_yank()
             end,
+        })
+
+        -- Make everything transparent every time a colorscheme is set
+        autocmd("ColorScheme", {
+            callback = function()
+                local groups = { 'Normal', 'NormalNC', 'NormalFloat', 'SignColumn',
+                    'StatusLine', 'StatusLineNC' }
+                for _, group in ipairs(groups) do
+                    vim.api.nvim_set_hl(0, group, { bg = 'NONE', ctermbg = 'NONE' })
+                end
+            end,
+        })
+
+        autocmd("LspAttach", {
+            callback = function(args)
+                local opts = { buf = args.buf, silent = true }
+
+                map("n", "gd", vim.lsp.buf.definition, opts)
+                map("n", "gD", vim.lsp.buf.declaration, opts)
+            end
         })
 
         -- Format on save when a LSP that supports formatting is attached
@@ -132,30 +137,9 @@ do
             end,
         })
 
-        -- Make everything transparent every time a colorscheme is set
-        autocmd("ColorScheme", {
-            callback = function()
-                local groups = { 'Normal', 'NormalNC', 'NormalFloat', 'SignColumn',
-                    'StatusLine', 'StatusLineNC' }
-                for _, group in ipairs(groups) do
-                    vim.api.nvim_set_hl(0, group, { bg = 'NONE', ctermbg = 'NONE' })
-                end
-            end,
-        })
-
-        -- LSP specific binds
-        autocmd("LspAttach", {
-            callback = function(args)
-                local opts = { buf = args.buf, silent = true }
-
-                map("n", "gd", vim.lsp.buf.definition, opts)
-                map("n", "gD", vim.lsp.buf.declaration, opts)
-            end
-        })
-
         -- Resize windows automatically when editor size changes
         autocmd("VimResized", {
-            group = vim.api.nvim_create_augroup("window-autoresize", { clear = true }),
+            group = augroup("window-autoresize", { clear = true }),
             pattern = "*",
             command = [[ wincmd = ]],
         })
@@ -224,15 +208,10 @@ do
 
     -- Remove arrow keys
     -- Not really 'remaps' but more like 'unremaps'
-    map("n", "<Up>", "<nop>")
-    map("n", "<Down>", "<nop>")
-    map("n", "<Left>", "<nop>")
-    map("n", "<Right>", "<nop>")
-
-    map("i", "<Up>", "<nop>")
-    map("i", "<Down>", "<nop>")
-    map("i", "<Left>", "<nop>")
-    map("i", "<Right>", "<nop>")
+    map({ "n", "i" }, "<Up>", "<nop>")
+    map({ "n", "i" }, "<Down>", "<nop>")
+    map({ "n", "i" }, "<Left>", "<nop>")
+    map({ "n", "i" }, "<Right>", "<nop>")
 
     -- Quickfix and location list mappings
     map("n", "<leader>q", function()
@@ -252,7 +231,7 @@ do
             end
         end
         vim.diagnostic.setloclist()
-    end, { desc = "Toggle location list, placing diagnostics in it if opening it" })
+    end, { desc = "Show diagnostics in location list if there are any, or close it" })
 end
 
 
@@ -260,7 +239,9 @@ end
 -- Terminal process spawner thingy --
 -------------------------------------
 do
-    -- Create a function to run a command in a toggleable floating/bottom terminal
+    -- Create a function that when called for the first time runs a command in
+    -- a new window, floating or bottom-split based on `opts`.
+    -- Further calls to the returned function toggle the window's visibility.
     ---@param cmd string
     ---@param opts? { floating?: boolean }
     local function new_runner(cmd, opts)
@@ -276,7 +257,6 @@ do
                 if opts.floating then
                     local width = math.floor(vim.o.columns * 0.8)
                     local height = math.floor(vim.o.lines * 0.8)
-
                     state.win = vim.api.nvim_open_win(state.buf, true, {
                         relative = "editor",
                         width = width,
@@ -287,9 +267,11 @@ do
                         border = "single",
                     })
                 else
-                    vim.cmd("botright sbuf " .. state.buf)
-                    state.win = vim.api.nvim_get_current_win()
-                    vim.api.nvim_win_set_height(state.win, 15)
+                    state.win = vim.api.nvim_open_win(state.buf, true, {
+                        split = "below",
+                        height = 15,
+                        style = "minimal",
+                    })
                 end
 
                 -- Start terminal if not already running in buffer
@@ -299,9 +281,11 @@ do
                         on_exit = function()
                             if vim.api.nvim_win_is_valid(state.win) then
                                 vim.api.nvim_win_close(state.win, true)
+                                state.win = -1
                             end
                             if vim.api.nvim_buf_is_valid(state.buf) then
                                 vim.api.nvim_buf_delete(state.buf, { force = true })
+                                state.buf = -1
                             end
                         end
                     })
@@ -336,7 +320,7 @@ do
 
     -- Update treesitter parsers when nvim-treesitter updates
     autocmd("PackChanged", {
-        group = vim.api.nvim_create_augroup("ts-update-hook", { clear = true }),
+        group = augroup("ts-update-hook", { clear = true }),
         callback = function(ev)
             local name, kind = ev.data.spec.name, ev.data.kind
             if name == "nvim-treesitter" and kind == "update" then
@@ -348,17 +332,16 @@ do
 
     -- All plugins!
     vim.pack.add({
-        { src = gh "saghen/blink.cmp", version = vim.version.range("1.*") },                   -- Autocomplete
-        { src = gh "catppuccin/nvim",  name = "catppuccin" },                                  -- Cute theme :D
-        gh "j-hui/fidget.nvim",                                                                -- Little eye candy for notifications :)
-        gh "lewis6991/gitsigns.nvim",                                                          -- Git info in editor, staging hunks
-        gh "nvim-lua/plenary.nvim", { src = gh "ThePrimeagen/harpoon", version = "harpoon2" }, -- Quick switching between bufs
-        gh "nvim-lualine/lualine.nvim",                                                        -- Statusline
-        gh "nvim-mini/mini.icons",                                                             -- Icon pack
-        gh "nvim-mini/mini.pick",                                                              -- Fuzzy finder
-        gh "neovim/nvim-lspconfig",                                                            -- LSP config defaults
-        gh "nvim-treesitter/nvim-treesitter",                                                  -- Overengineered syntax highlighting
-        gh "stevearc/oil.nvim",                                                                -- File explorer
+        { src = gh "saghen/blink.cmp", version = vim.version.range("1.*") }, -- Autocomplete
+        { src = gh "catppuccin/nvim",  name = "catppuccin" },                -- Cute theme :D
+        gh "j-hui/fidget.nvim",                                              -- Little eye candy for notifications :)
+        gh "lewis6991/gitsigns.nvim",                                        -- Git info in editor, staging hunks
+        gh "nvim-lualine/lualine.nvim",                                      -- Statusline
+        gh "nvim-mini/mini.icons",                                           -- Icon pack
+        gh "nvim-mini/mini.pick",                                            -- Fuzzy finder
+        gh "neovim/nvim-lspconfig",                                          -- LSP config defaults
+        gh "nvim-treesitter/nvim-treesitter",                                -- Overengineered syntax highlighting
+        gh "stevearc/oil.nvim",                                              -- File explorer
     })
 
     -- Catppuccin, the goated theme
@@ -380,23 +363,7 @@ do
         map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
     end
 
-    -- Harpoon, the plugin of all time
-    do
-        local harpoon = require("harpoon")
-        harpoon:setup()
-
-        map("n", "<leader>a", function() harpoon:list():add() end,
-            { desc = "Add current file to harpoon" })
-        map("n", "<leader>m", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end,
-            { desc = "Open harpoon menu" })
-
-        for i = 1, 5, 1 do
-            map("n", "<leader>" .. i, function() harpoon:list():select(i) end,
-                { desc = "Select file " .. i .. " from Harpoon" })
-        end
-    end
-
-    -- Fuzzy file/text/whatever picker
+    -- Fuzzy picker
     do
         require("mini.pick").setup()
 

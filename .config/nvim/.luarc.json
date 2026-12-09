@@ -2,7 +2,6 @@
   "workspace": {
     "library": [
       "$VIMRUNTIME",
-      "$HOME/.local/share/nvim/site/pack/core/opt"
     ],
     "checkThirdParty": false
   },
