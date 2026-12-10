@@ -2,11 +2,22 @@
 --*-* My neovim config *-*--
 ----------------------------
 
--- Some aliases --
 local map = vim.keymap.set
-local augroup = vim.api.nvim_create_augroup
-local autocmd = vim.api.nvim_create_autocmd
-local command = vim.api.nvim_create_user_command
+
+-- Create autocmds specified in `autocmds`, all in the augroup `name`.
+-- Provides similar organization as with :augroup
+-- If the augroup `name` already exists it will be cleared. So just run this
+-- once for each augroup!
+---@param name string
+---@param autocmds [vim.api.keyset.events|vim.api.keyset.events[], vim.api.keyset.create_autocmd][]
+local function augroup(name, autocmds)
+    local g = vim.api.nvim_create_augroup(name, { clear = true })
+    for _, autocmd in ipairs(autocmds) do
+        local event = autocmd[1]
+        local opts = vim.tbl_extend("force", autocmd[2], { group = g })
+        vim.api.nvim_create_autocmd(event, opts)
+    end
+end
 
 ----------------------
 -- General settings --
@@ -15,9 +26,20 @@ do
     vim.loader.enable()               -- faster startup
     require("vim._core.ui2").enable() -- nicer UI
 
-    -- Line numbers
+    -- Visual
     vim.o.nu = true             -- Enable line numbers
     vim.o.relativenumber = true -- Relative line numbers
+    vim.o.wrap = false          -- Don't use word wrapping
+    vim.o.scrolloff = 12        -- Never have less than 12 characters at the bottom or top
+    vim.o.colorcolumn = "80"
+    vim.o.cursorline = true     -- Highlight the line the cursor is on
+    vim.o.showmode = false      -- Don't show mode in cmdline, statusline already shows it
+    vim.o.signcolumn = "yes"
+    vim.o.winborder = "single"  -- set border for floating windows
+    vim.o.pumborder = "single"  -- border for popup menu
+    vim.o.pumheight = 10
+    vim.o.pummaxwidth = 40
+    vim.o.foldlevelstart = 99 -- Always unfold everything in a new buffer
 
     -- Indenting
     vim.o.tabstop = 4
@@ -36,18 +58,7 @@ do
     vim.o.hlsearch = false  -- Highlight search queries
     vim.o.incsearch = true  -- Show search matches while typing search query
 
-    -- Misc visual
-    vim.o.wrap = false         -- Don't use word wrapping
-    vim.o.termguicolors = true -- Use proper terminal colors
-    vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top
-    vim.o.colorcolumn = "80"
-    vim.o.cursorline = true    -- Highlight the line the cursor is on
-    vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it
-    vim.o.signcolumn = "yes"
-    vim.o.winborder = "single" -- set border for floating windows
-    vim.o.pumborder = "single" -- border for popup menu
-
-    -- Misc others
+    -- Misc
     vim.o.updatetime = 50
     vim.o.timeoutlen = 300
     vim.o.switchbuf = "useopen"
@@ -59,97 +70,95 @@ do
     vim.o.confirm = true              -- If attempting to close an unsaved file ask if you wanna save it
     vim.o.exrc = true                 -- Project-local configs
 
-    -- Some commands to interact with vim.pack easier
-    -- TODO: remove when neovim 0.13 comes out, it has these natively
-    command("Packupdate", function() vim.pack.update() end, {})
-    command("Packsee", function()
-        vim.pack.update(nil, { offline = true })
-    end, {})
-    command("Packdel", function(opts)
-        vim.pack.del(opts.fargs)
-    end, { nargs = "+" })
-
     -- custom filetype for my little language
     vim.filetype.add({ extension = { zn = "zen" } })
 
-    -- Diagnostic opts
-    -- Stolen from minimax :P
-    local diagnostic_opts = {
-        -- Show signs on top of any other sign, but only for warnings and errors
-        signs = { priority = 9999, severity = { min = 'WARN', max = 'ERROR' } },
+    -- Diagnostic setup
+    -- Options stolen from minimax :P
+    vim.schedule(function()
+        local severity = vim.diagnostic.severity
+        vim.diagnostic.config({
+            -- Show signs on top of any other sign, but only for warnings and errors
+            signs = {
+                priority = 9999,
+                severity = {
+                    min = severity.WARN,
+                    max = severity.ERROR,
+                }
+            },
+            underline = {
+                severity = { min = severity.HINT, max = severity.ERROR }
+            },
 
-        underline = { severity = { min = 'HINT', max = 'ERROR' } },
+            -- Show more details immediately for errors on the current line
+            virtual_lines = false,
+            virtual_text = {
+                current_line = true,
+                severity = {
+                    min = severity.ERROR, max = severity.ERROR
+                },
+            },
 
-        -- Show more details immediately for errors on the current line
-        virtual_lines = false,
-        virtual_text = {
-            current_line = true,
-            severity = { min = 'ERROR', max = 'ERROR' },
-        },
-
-        -- Don't update diagnostics when typing
-        update_in_insert = false,
-    }
-    vim.schedule(function() vim.diagnostic.config(diagnostic_opts) end)
+            -- Don't update diagnostics when typing
+            update_in_insert = false,
+        })
+    end)
 
     --- Common autocmds ---
     do
-        -- Highlight when yanking text, very cool
-        autocmd("TextYankPost", {
-            desc = "Highlight when yanking text",
-            group = augroup("highlight-yank", { clear = true }),
-            callback = function()
-                vim.hl.on_yank()
-            end,
-        })
+        augroup("p18f.cosmetic", {
+            -- Highlight when yanking text, very cool
+            { "TextYankPost", { callback = function() vim.hl.hl_op() end } },
 
-        -- Make everything transparent every time a colorscheme is set
-        autocmd("ColorScheme", {
-            callback = function()
-                local groups = { 'Normal', 'NormalNC', 'NormalFloat', 'SignColumn',
-                    'StatusLine', 'StatusLineNC' }
-                for _, group in ipairs(groups) do
-                    vim.api.nvim_set_hl(0, group, { bg = 'NONE', ctermbg = 'NONE' })
+            -- Make everything transparent every time a colorscheme is set
+            { "ColorScheme", {
+                callback = function()
+                    local groups = { 'Normal', 'NormalNC', 'NormalFloat', 'SignColumn',
+                        'StatusLine', 'StatusLineNC' }
+                    for _, group in ipairs(groups) do
+                        vim.api.nvim_set_hl(0, group, { bg = 'NONE', ctermbg = 'NONE' })
+                    end
                 end
-            end,
+            } }
         })
 
-        autocmd("LspAttach", {
-            callback = function(args)
-                local opts = { buf = args.buf, silent = true }
-
-                map("n", "gd", vim.lsp.buf.definition, opts)
-                map("n", "gD", vim.lsp.buf.declaration, opts)
-            end
-        })
-
-        -- Format on save when a LSP that supports formatting is attached
-        autocmd("BufWritePre", {
-            callback = function(args)
-                local clients = vim.lsp.get_clients({
-                    bufnr = args.buf,
-                    method = "textDocument/formatting",
-                })
-
-                if #clients > 0 then
-                    vim.lsp.buf.format({ bufnr = args.buf })
+        augroup("p18f.lsp", {
+            -- Set LSP keybinds
+            { "LspAttach", {
+                callback = function(args)
+                    local opts = { buf = args.buf, silent = true }
+                    map("n", "gd", vim.lsp.buf.definition, opts)
                 end
-            end,
+            } },
+
+            -- Format on save when a LSP that supports formatting is attached
+            { "BufWritePre", {
+                callback = function(args)
+                    local clients = vim.lsp.get_clients({
+                        bufnr = args.buf,
+                        method = "textDocument/formatting",
+                    })
+
+                    if #clients > 0 then
+                        vim.lsp.buf.format({ bufnr = args.buf })
+                    end
+                end
+            } }
         })
 
-        -- Resize windows automatically when editor size changes
-        autocmd("VimResized", {
-            group = augroup("window-autoresize", { clear = true }),
-            pattern = "*",
-            command = [[ wincmd = ]],
+        augroup("p18f.misc", {
+            -- Resize all windows appropriately when nvim is resized
+            { "VimResized", { pattern = "*", command = [[ wincmd = ]] } }
         })
 
-        -- Never expand tabs for Odin
-        autocmd("FileType", {
-            pattern = "odin",
-            callback = function()
-                vim.opt_local.expandtab = false
-            end,
+        augroup("p18f.filetype", {
+            -- Never expand tabs for Odin
+            { "FileType", {
+                pattern = "odin",
+                callback = function(args)
+                    vim.bo[args.buf].expandtab = false
+                end
+            } }
         })
     end
 
@@ -188,6 +197,22 @@ do
     map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
         { desc = "Replace all occurences of word under cursor" })
 
+    -- Quick shorthand for a local vimgrep
+    map("n", "<leader>/", function()
+        local opts = { prompt = "local-vimgrep: ", scope = "buffer" }
+        vim.ui.input(opts, function(pattern)
+            if not pattern or pattern == "" then
+                return
+            end
+            vim.api.nvim_cmd({
+                cmd = "vimgrep",
+                args = { "/" .. vim.fn.escape(pattern, "/") .. "/gj", "%" },
+                mods = { silent = true },
+            }, {})
+            vim.cmd("copen")
+        end)
+    end)
+
     -- Split easily
     map("n", "<leader>-", ":split<CR>", { desc = "Split horizontally" })
     map("n", "<leader>\\", ":vsplit<CR>", { desc = "Split vertically" })
@@ -217,16 +242,16 @@ do
     map("n", "<leader>q", function()
         for _, win in ipairs(vim.fn.getwininfo()) do
             if win.quickfix == 1 then
-                vim.cmd.cclose()
+                vim.cmd("cclose")
                 return
             end
         end
-        vim.cmd.copen()
+        vim.cmd("copen")
     end, { desc = "Toggle quickfix list" })
     map("n", "<leader>;", function()
         for _, win in ipairs(vim.fn.getwininfo()) do
             if win.loclist == 1 then
-                vim.cmd.lclose()
+                vim.cmd("lclose")
                 return
             end
         end
@@ -298,7 +323,7 @@ do
         end
     end
 
-    local boterminal = new_runner(vim.o.shell, { floating = false })
+    local boterminal = new_runner(vim.o.shell)
     local floaterminal = new_runner(vim.o.shell, { floating = true })
     local lazygit = new_runner("lazygit", { floating = true })
 
@@ -306,7 +331,6 @@ do
     map({ "n", "t" }, "<C-k>", floaterminal, { desc = "Toggle floating terminal" })
     map("n", "<leader>g", lazygit, { desc = "Open lazygit in floating terminal" })
 end
-
 
 --------------
 -- Plugins! --
@@ -318,16 +342,38 @@ do
         return "https://github.com/" .. name
     end
 
-    -- Update treesitter parsers when nvim-treesitter updates
-    autocmd("PackChanged", {
-        group = augroup("ts-update-hook", { clear = true }),
-        callback = function(ev)
-            local name, kind = ev.data.spec.name, ev.data.kind
-            if name == "nvim-treesitter" and kind == "update" then
-                if not ev.data.active then vim.cmd.packadd("nvim-treesitter") end
-                vim.cmd("TSUpdate")
+    augroup("p18f.plugin.nvim-treesitter", {
+        -- Setup treesitter alongside its indentation and folds
+        -- NOTE: Eventually neovim will probably upstream nvim-treesitter's
+        -- indentexpr, at that point this autocmd should move outside of this
+        -- section
+        { "FileType", {
+            callback = function(args)
+                local buf = args.buf
+                local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+                if lang and vim.treesitter.language.add(lang) then
+                    vim.treesitter.start(buf, lang)
+                    vim.bo[buf].indentexpr = require("nvim-treesitter").indentexpr
+                    vim.wo[0].foldmethod = "expr"
+                    vim.wo[0].foldexpr = vim.treesitter.foldexpr
+                else
+                    vim.wo[0].foldmethod = "syntax"
+                end
             end
-        end
+        } },
+
+        -- Update treesitter parsers when nvim-treesitter updates
+        { "PackChanged", {
+            callback = function(args)
+                local name, kind = args.data.spec.name, args.data.kind
+                if name == "nvim-treesitter" and kind == "update" then
+                    if not args.data.active then
+                        vim.cmd("packadd nvim-treesitter")
+                    end
+                    vim.cmd("TSUpdate")
+                end
+            end
+        } },
     })
 
     -- All plugins!
@@ -349,9 +395,7 @@ do
 
     -- Oil, the better netrw
     do
-        -- Setup mini.icons first
         require("mini.icons").setup()
-
         require("oil").setup({
             default_file_explorer = true,
             view_options = {
@@ -359,14 +403,12 @@ do
             },
             columns = { "icon" },
         })
-
         map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
     end
 
     -- Fuzzy picker
     do
         require("mini.pick").setup()
-
         map("n", "<leader>e", function() vim.cmd("Pick files") end)
         map("n", "<leader>f", function() vim.cmd("Pick grep_live") end)
     end
@@ -374,44 +416,30 @@ do
     -- Lualine, simple statusline
     require("lualine").setup()
 
-    -- Treesitter
-    autocmd("FileType", {
-        callback = function(args)
-            -- enable treesitter highlighting and disable regex syntax
-            pcall(vim.treesitter.start, args.buf)
-
-            -- enable treesitter-based indentation
-            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-        end
+    -- eye candy!
+    require("fidget").setup({
+        notification = {
+            override_vim_notify = true,
+        },
     })
 
-    -- Language intelligence stuff
+    -- Autocomplete
     do
-        -- eye candy!
-        require("fidget").setup({
-            notification = {
-                override_vim_notify = true,
-            },
-        })
-
         local blink = require("blink.cmp")
         blink.setup({
             keymap = {
                 preset = "default",
                 ["<C-c>"] = { "select_and_accept" }
             },
-
             sources = {
                 default = { "lsp", "path", "buffer" },
             },
-
             signature = { enabled = true },
             completion = {
                 documentation = { auto_show = true },
             },
             fuzzy = { implementation = "prefer_rust_with_warning" },
         })
-
         vim.lsp.config("*", {
             capabilities = blink.get_lsp_capabilities(),
         })
