@@ -259,7 +259,6 @@ do
     end, { desc = "Show diagnostics in location list if there are any, or close it" })
 end
 
-
 -------------------------------------
 -- Terminal process spawner thingy --
 -------------------------------------
