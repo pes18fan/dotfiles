@@ -269,7 +269,8 @@ do
     -- Further calls to the returned function toggle the window's visibility.
     ---@param cmd string
     ---@param opts? { floating?: boolean }
-    local function new_runner(cmd, opts)
+    ---@return fun()
+    function Runner(cmd, opts)
         local state = { buf = -1, win = -1 }
         opts = opts or {}
 
@@ -323,9 +324,9 @@ do
         end
     end
 
-    local boterminal = new_runner(vim.o.shell)
-    local floaterminal = new_runner(vim.o.shell, { floating = true })
-    local lazygit = new_runner("lazygit", { floating = true })
+    local boterminal = Runner(vim.o.shell)
+    local floaterminal = Runner(vim.o.shell, { floating = true })
+    local lazygit = Runner("lazygit", { floating = true })
 
     map({ "n", "t" }, "<C-j>", boterminal, { desc = "Toggle bottom terminal" })
     map({ "n", "t" }, "<C-k>", floaterminal, { desc = "Toggle floating terminal" })
