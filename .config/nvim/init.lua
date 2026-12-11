@@ -199,7 +199,7 @@ do
             }, {})
             vim.cmd("copen")
         end)
-    end)
+    end, { desc = "Run a vimgrep on the current buffer" })
 
     -- Split easily
     map("n", "<leader>-", ":split<CR>", { desc = "Split horizontally" })
