@@ -5,9 +5,9 @@
 local map = vim.keymap.set
 
 -- Create autocmds specified in `autocmds`, all in the augroup `name`.
--- Provides similar organization as with :augroup
--- If the augroup `name` already exists it will be cleared. So just run this
--- once for each augroup!
+-- Provides similar organization as with :augroup.
+-- If the augroup `name` already exists it will be cleared. So be careful to run
+-- this only once for each augroup.
 ---@param name string
 ---@param autocmds [vim.api.keyset.events|vim.api.keyset.events[], vim.api.keyset.create_autocmd][]
 local function augroup(name, autocmds)
@@ -29,46 +29,47 @@ do
     -- Visual
     vim.o.nu = true             -- Enable line numbers
     vim.o.relativenumber = true -- Relative line numbers
-    vim.o.wrap = false          -- Don't use word wrapping
-    vim.o.scrolloff = 12        -- Never have less than 12 characters at the bottom or top
+
     vim.o.colorcolumn = "80"
-    vim.o.cursorline = true     -- Highlight the line the cursor is on
-    vim.o.showmode = false      -- Don't show mode in cmdline, statusline already shows it
-    vim.o.signcolumn = "yes"
-    vim.o.winborder = "single"  -- set border for floating windows
-    vim.o.pumborder = "single"  -- border for popup menu
+    vim.o.cursorline = true    -- Highlight the line the cursor is on
+    vim.o.foldlevelstart = 99  -- Always unfold everything in a new buffer
+    vim.o.pumborder = "single" -- border for popup menu
     vim.o.pumheight = 10
     vim.o.pummaxwidth = 40
-    vim.o.foldlevelstart = 99 -- Always unfold everything in a new buffer
+    vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top
+    vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it
+    vim.o.signcolumn = "yes"
+    vim.o.winborder = "single" -- set border for floating windows
+    vim.o.wrap = false         -- Don't use word wrapping
 
     -- Indenting
-    vim.o.tabstop = 4
-    vim.o.softtabstop = 4
-    vim.o.shiftwidth = 4
-    vim.o.expandtab = true -- Turn tabs into spaces
-    vim.o.list = true      -- Show tabs and spaces explicitly
-    vim.o.smartindent = true
     vim.o.autoindent = true
     vim.o.breakindent = true
+    vim.o.expandtab = true -- Turn tabs into spaces
+    vim.o.list = true      -- Show tabs and spaces explicitly
+    vim.o.shiftwidth = 4
+    vim.o.smartindent = true
+    vim.o.softtabstop = 4
+    vim.o.tabstop = 4
 
     -- Search options
-    vim.o.ignorecase = true -- Make search not be case-sensitive
-    vim.o.smartcase = true  -- ..unless a capital letter is in search
-    vim.o.infercase = true
     vim.o.hlsearch = false  -- Highlight search queries
+    vim.o.ignorecase = true -- Make search not be case-sensitive
     vim.o.incsearch = true  -- Show search matches while typing search query
+    vim.o.infercase = true
+    vim.o.smartcase = true  -- ..unless a capital letter is in search
 
     -- Misc
-    vim.o.updatetime = 50
-    vim.o.timeoutlen = 300
-    vim.o.switchbuf = "useopen"
-    vim.o.undofile = true             -- Allow persistent undo
-    vim.o.jumpoptions = "clean,stack" -- Make jumplist a stack
-    vim.o.splitbelow = true           -- Splitting puts the window below
-    vim.o.splitright = true           -- Vsplit puts the window to the right
-    vim.o.splitkeep = "screen"
     vim.o.confirm = true              -- If attempting to close an unsaved file ask if you wanna save it
     vim.o.exrc = true                 -- Project-local configs
+    vim.o.jumpoptions = "clean,stack" -- Make jumplist a stack
+    vim.o.splitbelow = true           -- Splitting puts the window below
+    vim.o.splitkeep = "screen"
+    vim.o.splitright = true           -- Vsplit puts the window to the right
+    vim.o.switchbuf = "useopen"
+    vim.o.timeoutlen = 300
+    vim.o.undofile = true -- Allow persistent undo
+    vim.o.updatetime = 50
 
     -- custom filetype for my little language
     vim.filetype.add({ extension = { zn = "zen" } })
@@ -184,8 +185,8 @@ do
     vim.g.maplocalleader = " "
 
     -- move highlighted stuff around effortlessly pressing J and K
-    map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move highlighted text down" })
-    map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move highlighted text up" })
+    map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move highlighted text down one line" })
+    map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move highlighted text up one line" })
 
     -- Append next line at the front of current line. Pressing J in normal mode
     -- already does so, but this one does it without moving the cursor to the end
@@ -218,7 +219,7 @@ do
     map("n", "<leader>\\", ":vsplit<CR>", { desc = "Split vertically" })
 
     -- Double esc to go to normal mode from terminal
-    map("t", "<Esc><Esc>", "<C-\\><C-n>")
+    map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Go to normal mode from terminal" })
 
     -- Reselect after indenting
     map("v", "<", "<gv", { desc = "Indent left and reselect" })
@@ -346,7 +347,7 @@ do
         -- Setup treesitter alongside its indentation and folds
         -- NOTE: Eventually neovim will probably upstream nvim-treesitter's
         -- indentexpr, at that point this autocmd should move outside of this
-        -- section
+        -- augroup
         { "FileType", {
             callback = function(args)
                 local buf = args.buf
@@ -378,16 +379,16 @@ do
 
     -- All plugins!
     vim.pack.add({
-        { src = gh "saghen/blink.cmp", version = vim.version.range("1.*") }, -- Autocomplete
-        { src = gh "catppuccin/nvim",  name = "catppuccin" },                -- Cute theme :D
-        gh "j-hui/fidget.nvim",                                              -- Little eye candy for notifications :)
-        gh "lewis6991/gitsigns.nvim",                                        -- Git info in editor, staging hunks
-        gh "nvim-lualine/lualine.nvim",                                      -- Statusline
-        gh "nvim-mini/mini.icons",                                           -- Icon pack
-        gh "nvim-mini/mini.pick",                                            -- Fuzzy finder
-        gh "neovim/nvim-lspconfig",                                          -- LSP config defaults
-        gh "nvim-treesitter/nvim-treesitter",                                -- Overengineered syntax highlighting
-        gh "stevearc/oil.nvim",                                              -- File explorer
+        gh "saghen/blink.lib", gh "saghen/blink.cmp",        -- Autocomplete
+        { src = gh "catppuccin/nvim", name = "catppuccin" }, -- Cute theme :D
+        gh "j-hui/fidget.nvim",                              -- Little eye candy for notifications :)
+        gh "lewis6991/gitsigns.nvim",                        -- Git info in editor, staging hunks
+        gh "nvim-lualine/lualine.nvim",                      -- Statusline
+        gh "nvim-mini/mini.icons",                           -- Icon pack
+        gh "nvim-mini/mini.pick",                            -- Fuzzy finder
+        gh "neovim/nvim-lspconfig",                          -- LSP config defaults
+        gh "nvim-treesitter/nvim-treesitter",                -- Overengineered syntax highlighting
+        gh "stevearc/oil.nvim",                              -- File explorer
     })
 
     -- Catppuccin, the goated theme
@@ -408,9 +409,10 @@ do
 
     -- Fuzzy picker
     do
-        require("mini.pick").setup()
-        map("n", "<leader>e", function() vim.cmd("Pick files") end)
-        map("n", "<leader>f", function() vim.cmd("Pick grep_live") end)
+        local pick = require("mini.pick")
+        pick.setup()
+        map("n", "<leader>e", pick.builtin.files, { desc = "Find files" })
+        map("n", "<leader>f", pick.builtin.grep_live, { desc = "Live grep" })
     end
 
     -- Lualine, simple statusline
@@ -425,20 +427,24 @@ do
 
     -- Autocomplete
     do
+        augroup("p18f.plugin.blink", {
+            { "PackChanged", {
+                callback = function(args)
+                    local name, kind = args.data.spec.name, args.data.kind
+                    if name == "blink.cmp" and kind == "update" then
+                        local blink = require("blink.cmp")
+                        blink.build():pwait()
+                    end
+                end
+            } }
+        })
+
         local blink = require("blink.cmp")
         blink.setup({
-            keymap = {
-                preset = "default",
-                ["<C-c>"] = { "select_and_accept" }
-            },
-            sources = {
-                default = { "lsp", "path", "buffer" },
-            },
             signature = { enabled = true },
             completion = {
                 documentation = { auto_show = true },
             },
-            fuzzy = { implementation = "prefer_rust_with_warning" },
         })
         vim.lsp.config("*", {
             capabilities = blink.get_lsp_capabilities(),
