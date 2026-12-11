@@ -370,7 +370,7 @@ do
         { src = gh "catppuccin/nvim", name = "catppuccin" }, -- Cute theme :D
         gh "j-hui/fidget.nvim",                              -- Little eye candy for notifications :)
         gh "lewis6991/gitsigns.nvim",                        -- Git info in editor, staging hunks
-        gh "nvim-lualine/lualine.nvim",                      -- Statusline
+        gh "nvim-mini/mini.statusline",                      -- Statusline
         gh "nvim-mini/mini.icons",                           -- Icon pack
         gh "nvim-mini/mini.pick",                            -- Fuzzy finder
         gh "neovim/nvim-lspconfig",                          -- LSP config defaults
@@ -403,7 +403,7 @@ do
     end
 
     -- Lualine, simple statusline
-    require("lualine").setup()
+    require("mini.statusline").setup()
 
     -- eye candy!
     require("fidget").setup({
