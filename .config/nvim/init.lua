@@ -107,22 +107,6 @@ do
 
     --- Common autocmds ---
     do
-        augroup("p18f.cosmetic", {
-            -- Highlight when yanking text, very cool
-            { "TextYankPost", { callback = function() vim.hl.hl_op() end } },
-
-            -- Make everything transparent every time a colorscheme is set
-            { "ColorScheme", {
-                callback = function()
-                    local groups = { 'Normal', 'NormalNC', 'NormalFloat', 'SignColumn',
-                        'StatusLine', 'StatusLineNC' }
-                    for _, group in ipairs(groups) do
-                        vim.api.nvim_set_hl(0, group, { bg = 'NONE', ctermbg = 'NONE' })
-                    end
-                end
-            } }
-        })
-
         augroup("p18f.lsp", {
             -- Set LSP keybinds
             { "LspAttach", {
@@ -147,11 +131,6 @@ do
             } }
         })
 
-        augroup("p18f.misc", {
-            -- Resize all windows appropriately when nvim is resized
-            { "VimResized", { pattern = "*", command = [[ wincmd = ]] } }
-        })
-
         augroup("p18f.filetype", {
             -- Never expand tabs for Odin
             { "FileType", {
@@ -160,6 +139,14 @@ do
                     vim.bo[args.buf].expandtab = false
                 end
             } }
+        })
+
+        augroup("p18f.misc", {
+            -- Highlight when yanking text, very cool
+            { "TextYankPost", { callback = function() vim.hl.hl_op() end } },
+
+            -- Resize all windows appropriately when nvim is resized
+            { "VimResized",   { pattern = "*", command = [[ wincmd = ]] } }
         })
     end
 
