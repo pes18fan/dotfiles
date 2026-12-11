@@ -402,7 +402,7 @@ do
         map("n", "<leader>f", pick.builtin.grep_live, { desc = "Live grep" })
     end
 
-    -- Lualine, simple statusline
+    -- simple statusline
     require("mini.statusline").setup()
 
     -- eye candy!
