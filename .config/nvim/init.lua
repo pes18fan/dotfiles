@@ -53,7 +53,7 @@ do
     vim.o.tabstop = 4
 
     -- Search options
-    vim.o.hlsearch = false  -- Highlight search queries
+    vim.o.hlsearch = false  -- Do not highlight matches of search queries
     vim.o.ignorecase = true -- Make search not be case-sensitive
     vim.o.incsearch = true  -- Show search matches while typing search query
     vim.o.infercase = true
@@ -111,8 +111,8 @@ do
             -- Set LSP keybinds
             { "LspAttach", {
                 callback = function(args)
-                    local opts = { buf = args.buf, silent = true }
-                    map("n", "gd", vim.lsp.buf.definition, opts)
+                    map("n", "gd", vim.lsp.buf.definition,
+                        { buf = args.buf, desc = "LSP: Go to definition" })
                 end
             } },
 
@@ -370,9 +370,9 @@ do
         { src = gh "catppuccin/nvim", name = "catppuccin" }, -- Cute theme :D
         gh "j-hui/fidget.nvim",                              -- Little eye candy for notifications :)
         gh "lewis6991/gitsigns.nvim",                        -- Git info in editor, staging hunks
-        gh "nvim-mini/mini.statusline",                      -- Statusline
         gh "nvim-mini/mini.icons",                           -- Icon pack
         gh "nvim-mini/mini.pick",                            -- Fuzzy finder
+        gh "nvim-mini/mini.statusline",                      -- Statusline
         gh "neovim/nvim-lspconfig",                          -- LSP config defaults
         gh "nvim-treesitter/nvim-treesitter",                -- Overengineered syntax highlighting
         gh "stevearc/oil.nvim",                              -- File explorer
@@ -418,7 +418,7 @@ do
             { "PackChanged", {
                 callback = function(args)
                     local name, kind = args.data.spec.name, args.data.kind
-                    if name == "blink.cmp" and kind == "update" then
+                    if name == "blink.cmp" and (kind == "install" or kind == "update") then
                         local blink = require("blink.cmp")
                         blink.build():pwait()
                     end
@@ -428,6 +428,7 @@ do
 
         local blink = require("blink.cmp")
         blink.setup({
+            keymap = { preset = "enter" },
             signature = { enabled = true },
             completion = {
                 documentation = { auto_show = true },
