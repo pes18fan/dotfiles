@@ -55,9 +55,9 @@ do
     -- Search options
     vim.o.hlsearch = false  -- Do not highlight matches of search queries
     vim.o.ignorecase = true -- Make search not be case-sensitive
+    vim.o.smartcase = true  -- ..unless a capital letter is in search
     vim.o.incsearch = true  -- Show search matches while typing search query
     vim.o.infercase = true
-    vim.o.smartcase = true  -- ..unless a capital letter is in search
 
     -- Misc
     vim.o.confirm = true              -- If attempting to close an unsaved file ask if you wanna save it
@@ -82,10 +82,7 @@ do
             -- Show signs on top of any other sign, but only for warnings and errors
             signs = {
                 priority = 9999,
-                severity = {
-                    min = severity.WARN,
-                    max = severity.ERROR,
-                }
+                severity = { min = severity.WARN, max = severity.ERROR, }
             },
             underline = {
                 severity = { min = severity.HINT, max = severity.ERROR }
@@ -95,9 +92,7 @@ do
             virtual_lines = false,
             virtual_text = {
                 current_line = true,
-                severity = {
-                    min = severity.ERROR, max = severity.ERROR
-                },
+                severity = { min = severity.ERROR, max = severity.ERROR },
             },
 
             -- Don't update diagnostics when typing
@@ -153,12 +148,13 @@ do
     -- Lsps!
     vim.lsp.enable({
         "clangd",   -- C, C++
-        "ols",      -- Odin
-        "ts_ls",    -- Typescript, Javascript
-        "lua_ls",   -- Lua
         "gopls",    -- Go
-        "ty",       -- Python
+        "lua_ls",   -- Lua
         "ocamllsp", -- OCaml
+        "ols",      -- Odin
+        "roc_ls",
+        "ts_ls",    -- Typescript, Javascript
+        "ty",       -- Python
         "zls",      -- Zig
     })
 end
@@ -169,7 +165,7 @@ end
 do
     -- map <space> as the leader
     vim.g.mapleader = " "
-    vim.g.maplocalleader = " "
+    vim.g.maplocalleader = "\\"
 
     -- move highlighted stuff around effortlessly pressing J and K
     map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move highlighted text down one line" })
@@ -330,39 +326,62 @@ do
         return "https://github.com/" .. name
     end
 
-    augroup("p18f.plugin.nvim-treesitter", {
-        -- Setup treesitter alongside its indentation and folds
-        -- NOTE: Eventually neovim will probably upstream nvim-treesitter's
-        -- indentexpr, at that point this autocmd should move outside of this
-        -- augroup
-        { "FileType", {
-            callback = function(args)
-                local buf = args.buf
-                local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
-                if lang and vim.treesitter.language.add(lang) then
-                    vim.treesitter.start(buf, lang)
-                    vim.bo[buf].indentexpr = require("nvim-treesitter").indentexpr
-                    vim.wo[0].foldmethod = "expr"
-                    vim.wo[0].foldexpr = vim.treesitter.foldexpr
-                else
-                    vim.wo[0].foldmethod = "syntax"
-                end
-            end
-        } },
-
-        -- Update treesitter parsers when nvim-treesitter updates
-        { "PackChanged", {
-            callback = function(args)
-                local name, kind = args.data.spec.name, args.data.kind
-                if name == "nvim-treesitter" and kind == "update" then
-                    if not args.data.active then
-                        vim.cmd("packadd nvim-treesitter")
+    -- Autocmds dealing with plugins
+    do
+        augroup("p18f.plugin.nvim-treesitter", {
+            -- Setup treesitter alongside its indentation and folds
+            -- NOTE: Eventually neovim will probably upstream nvim-treesitter's
+            -- indentexpr, at that point this autocmd should move outside of this
+            -- augroup
+            { "FileType", {
+                callback = function(args)
+                    local buf = args.buf
+                    local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+                    if lang and vim.treesitter.language.add(lang) then
+                        vim.treesitter.start(buf, lang)
+                        vim.bo[buf].indentexpr = require("nvim-treesitter").indentexpr
+                        vim.wo[0].foldmethod = "expr"
+                        vim.wo[0].foldexpr = vim.treesitter.foldexpr
+                    else
+                        vim.wo[0].foldmethod = "syntax"
                     end
-                    vim.cmd("TSUpdate")
                 end
-            end
-        } },
-    })
+            } },
+
+            -- Update treesitter parsers when nvim-treesitter updates
+            { "PackChanged", {
+                callback = function(args)
+                    local name, kind = args.data.spec.name, args.data.kind
+                    if name == "nvim-treesitter" and kind == "update" then
+                        if not args.data.active then
+                            vim.cmd("packadd nvim-treesitter")
+                        end
+                        vim.cmd("TSUpdate")
+                    end
+                end
+            } },
+        })
+
+        augroup("p18f.plugin.blink", {
+            { "PackChanged", {
+                callback = function(args)
+                    local name, kind = args.data.spec.name, args.data.kind
+                    if name == "blink.cmp" and (kind == "install" or kind == "update") then
+                        local blink = require("blink.cmp")
+                        local opts = {
+                            prompt = "rebuild blink rust library? (y/N): ",
+                            scope = "buffer",
+                        }
+                        vim.ui.input(opts, function(ans)
+                            if ans == "y" or ans == "Y" then
+                                blink.build():pwait()
+                            end
+                        end)
+                    end
+                end
+            } }
+        })
+    end
 
     -- All plugins!
     vim.pack.add({
@@ -414,21 +433,12 @@ do
 
     -- Autocomplete
     do
-        augroup("p18f.plugin.blink", {
-            { "PackChanged", {
-                callback = function(args)
-                    local name, kind = args.data.spec.name, args.data.kind
-                    if name == "blink.cmp" and (kind == "install" or kind == "update") then
-                        local blink = require("blink.cmp")
-                        blink.build():pwait()
-                    end
-                end
-            } }
-        })
-
         local blink = require("blink.cmp")
         blink.setup({
-            keymap = { preset = "enter" },
+            keymap = {
+                preset = "default",
+                ["<C-c>"] = { "select_and_accept" },
+            },
             signature = { enabled = true },
             completion = {
                 documentation = { auto_show = true },
