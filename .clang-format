@@ -26,7 +26,7 @@ BraceWrapping:
   # IndentBraces: false ensures braces themselves are not indented,
   # but content inside braces respects IndentWidth setting
 
-AllowShortIfStatementsOnASingleLine: false
+AllowShortIfStatementsOnASingleLine: true
 AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Always
 # AllowShortFunctionsOnASingleLine: None enforces function bodies
