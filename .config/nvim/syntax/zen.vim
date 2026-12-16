@@ -57,7 +57,6 @@ hi def link zenRepeat          Repeat
 hi def link zenBoolean         Boolean
 hi def link zenConstant        Constant
 hi def link zenBuiltin         Function
-hi def link zenFuncDecl        Function
 hi def link zenString          String
 hi def link zenNumber          Number
 hi def link zenComment         Comment
