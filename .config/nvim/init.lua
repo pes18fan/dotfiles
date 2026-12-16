@@ -367,14 +367,13 @@ do
                 callback = function(args)
                     local name, kind = args.data.spec.name, args.data.kind
                     if name == "blink.cmp" and (kind == "install" or kind == "update") then
-                        local blink = require("blink.cmp")
                         local opts = {
                             prompt = "rebuild blink rust library? (y/N): ",
                             scope = "buffer",
                         }
                         vim.ui.input(opts, function(ans)
                             if ans == "y" or ans == "Y" then
-                                blink.build():pwait()
+                                require("blink.cmp").build():pwait()
                             end
                         end)
                     end
