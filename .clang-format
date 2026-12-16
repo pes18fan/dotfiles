@@ -7,17 +7,6 @@ AccessModifierOffset: 0
 NamespaceIndentation: None
 
 BreakBeforeBraces: Linux
-BraceWrapping:
-  AfterControlStatement: false
-  AfterFunction: true
-  AfterClass: false
-  AfterStruct: false
-  AfterUnion: false
-  AfterNamespace: false
-  AfterEnum: false
-  BeforeCatch: false
-  BeforeElse: false
-  IndentBraces: false
 
 AllowShortIfStatementsOnASingleLine: true
 AllowShortLoopsOnASingleLine: false
