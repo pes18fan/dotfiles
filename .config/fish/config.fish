@@ -15,10 +15,6 @@ else
     set --export EDITOR "vi"
 end
 
-if command --query xdg-open
-    set --export OPENER "xdg-open"
-end
-
 if command --query eza
     function ls --wraps="eza"
         eza $argv
@@ -99,9 +95,9 @@ function run
 
             lua $argv[1] $argv[2..]
         case .py
-            require python; or return 1
+            require python3; or return 1
 
-            python $argv[1] $argv[2..]
+            python3 $argv[1] $argv[2..]
         case .cr
             require crystal; or return 1
 
@@ -261,7 +257,9 @@ function extract
 end
 
 # get the ssh-agent variable
-set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
+if not set -q SSH_AUTH_SOCK
+    set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
+end
 
 if command --query zoxide
     zoxide init fish | source

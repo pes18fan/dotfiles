@@ -102,6 +102,6 @@
         "format" : "⏻",
         "on-click": "wlogout",
         "tooltip": false
-    }
+    },
+    "reload_style_on_change": true
 }
-
