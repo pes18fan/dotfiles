@@ -1,32 +1,11 @@
 BasedOnStyle: LLVM
 IndentWidth: 4
-UseTab: Never
-
-IndentAccessModifiers: false
-AccessModifierOffset: 0
-NamespaceIndentation: None
 
 BreakBeforeBraces: Linux
 
+AlignEscapedNewlines: Left
 AllowShortIfStatementsOnASingleLine: true
-AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Always
 AllowShortFunctionsOnASingleLine: None
-
-IndentCaseLabels: false
-SpaceAfterCStyleCast: true
-ColumnLimit: 80
-MaxEmptyLinesToKeep: 1
 Cpp11BracedListStyle: false
-AlignTrailingComments: true
-ReflowComments: true
-
-SpacesBeforeTrailingComments: 2
-IncludeBlocks: Regroup
-IncludeCategories:
-  - Regex:           '<[[:alnum:].]+>'
-    Priority:        1
-  - Regex:           '.*'
-    Priority:        2
-SortIncludes: CaseSensitive
-AlignEscapedNewlines: Left
+SpaceAfterCStyleCast: true
