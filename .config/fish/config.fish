@@ -79,9 +79,9 @@ function run
 
     switch $ext
         case .c
-            require gcc; or return 1
+            require cc; or return 1
 
-            gcc $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
+            cc $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
         case .cpp
             require g++; or return 1
 
