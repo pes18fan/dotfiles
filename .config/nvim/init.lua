@@ -2,6 +2,9 @@
 --*-* My neovim config *-*--
 ----------------------------
 
+-- Occasionally I use nvim straight from the TTY to avoid a whole GUI
+local in_tty = vim.env.TERM and vim.env.TERM:match("^linux")
+
 local map = vim.keymap.set
 
 -- Create autocmds specified in `autocmds`, all in the augroup `name`.
@@ -64,11 +67,9 @@ do
     vim.o.exrc = true                 -- Project-local configs
     vim.o.jumpoptions = "clean,stack" -- Make jumplist a stack
     vim.o.splitbelow = true           -- Splitting puts the window below
-    vim.o.splitkeep = "screen"
     vim.o.splitright = true           -- Vsplit puts the window to the right
-    vim.o.switchbuf = "useopen"
-    vim.o.timeoutlen = 300
-    vim.o.undofile = true -- Allow persistent undo
+    vim.o.timeoutlen = 300            -- How long it takes before a mapping times out
+    vim.o.undofile = true             -- Allow persistent undo
     vim.o.updatetime = 50
 
     -- custom filetype for my little language
@@ -126,8 +127,8 @@ do
             } }
         })
 
+        -- Filetype specific things
         augroup("p18f.filetype", {
-            -- Never expand tabs for Odin
             { "FileType", {
                 pattern = "odin",
                 callback = function(args)
@@ -212,8 +213,9 @@ do
     map("v", "<leader>y", [["+y]], { desc = "Yank to system clipboard (register \"+)" })
     map("n", "<leader>p", [["+p]], { desc = "Put from system clipboard (register \"+)" })
 
-    -- Make a more sane alternate file keybind
+    -- Remap some defaults to be more 'sane'
     map("n", "<C-'>", "<C-^>", { desc = "Switch to alternate file" })
+    map("i", "<C-c>", "<C-y>", { desc = "Accept completion item" })
 
     -- Remove arrow keys
     -- Not really 'remaps' but more like 'unremaps'
@@ -397,19 +399,28 @@ do
     })
 
     -- Catppuccin, the goated theme
-    vim.cmd("colorscheme catppuccin-nvim")
+    -- Don't use it in the TTY though... prefer the default
+    if not in_tty then
+        vim.cmd("colorscheme catppuccin-nvim")
+    end
 
     -- Oil, the better netrw
     do
         require("mini.icons").setup()
-        require("oil").setup({
-            default_file_explorer = true,
-            view_options = {
-                show_hidden = true,
-            },
-            columns = { "icon" },
-        })
-        map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
+
+        -- Prefer dir.lua in tty
+        if in_tty then
+            map("n", "-", "<Plug>(nvim-dir-up)")
+        else
+            require("oil").setup({
+                default_file_explorer = true,
+                view_options = {
+                    show_hidden = true,
+                },
+                columns = { "icon" },
+            })
+            map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
+        end
     end
 
     -- Fuzzy picker
