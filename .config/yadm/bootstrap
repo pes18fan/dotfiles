@@ -96,6 +96,39 @@ checkutil hypridle || bail
 checkutil hyprlock || bail
 checkutil mako     || bail
 
+# Check for qtengine
+printf " Checking for qtengine..."
+for dir in \
+    /usr/lib/qt6/plugins/platformthemes \
+    /usr/lib/qt/plugins/platformthemes \
+    /usr/lib64/qt6/plugins/platformthemes \
+    /usr/lib64/qt/plugins/platformthemes
+do
+    if [ -f "$dir/libqt6engine-plugin.so" ] || [ -f "$dir/libqt5engine-plugin.so" ]; then
+        printf "ok!\n"
+        break
+    else
+        printf "not found!\n"
+        bail
+    fi
+done
+
+# Check for hyprpolkitagent
+printf " Checking for hyprpolkitagent..."
+for path in \
+    /usr/lib/hyprpolkitagent/hyprpolkitagent \
+    /usr/libexec/hyprpolkitagent \
+    /usr/lib64/libexec/hyprpolkitagent
+do
+    if [ -x "$path" ]; then
+        printf "ok!\n"
+        break
+    else
+        printf "not found!\n"
+        bail
+    fi
+done
+
 echo " "
 echo " You have all the essentials!"
 
@@ -160,12 +193,16 @@ checkutil eza    || note "eza not found, consider installing for a better 'ls'"
 checkutil zoxide || note "zoxide not found, consider installing for a better 'cd'"
 
 echo " "
+echo " All utility checks are done!"
+echo " "
 echo " Before finishing, I need to set up a wallpaper to ensure matugen"
 echo " generates appropriate color palettes for all the configs."
+echo " "
 echo " Tell me the (absolute) path of some image that you'd like to have as the"
 echo " wallpaper!"
 
 while [ "$wallpath" = "" ]; do
+    echo " "
     printf " Path: "
     read -r input
 
