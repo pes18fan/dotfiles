@@ -57,8 +57,6 @@ audio() {
 }
 
 power() {
-    if have wlogout; then exec wlogout; fi
-
     choice=$(printf '%s\n' Lock Logout Reboot Shutdown Suspend | menu) || exit 0
     case "$choice" in
     Lock)     exec loginctl lock-session ;;
