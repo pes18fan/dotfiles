@@ -1,5 +1,5 @@
-#!/bin/bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 
 STATE_FILE=/tmp/battery_state
 LEVEL=$(cat /sys/class/power_supply/BAT1/capacity)

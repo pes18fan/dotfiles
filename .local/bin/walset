@@ -1,5 +1,5 @@
-#!/bin/bash
-set -eo pipefail
+#!/bin/sh
+set -e
 
 if [ -n "$1" ]; then
     matugen image "$1"
