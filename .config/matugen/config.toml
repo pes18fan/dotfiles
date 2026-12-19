@@ -31,7 +31,7 @@ gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-{{mode}}
 [templates.gtk4]
 input_path = '~/.config/matugen/templates/gtk.css'
 output_path = '~/.config/gtk-4.0/colors.css'
-post_hook = 'bash ~/.config/matugen/scripts/gtk-color-refresh.sh'
+post_hook = 'sh ~/.config/matugen/scripts/gtk-color-refresh.sh'
 
 [templates.niri]
 input_path = '~/.config/matugen/templates/niri.kdl'
