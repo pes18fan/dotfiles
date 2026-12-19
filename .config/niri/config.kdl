@@ -22,7 +22,7 @@ input {
 
 environment {
     QT_QPA_PLATFORM      "wayland;xcb"
-    QT_QPA_PLATFORMTHEME "hyprqt6engine"
+    QT_QPA_PLATFORMTHEME "qtengine"
 }
 
 layout {

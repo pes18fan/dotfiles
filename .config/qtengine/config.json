@@ -1,0 +1,14 @@
+{
+    "theme": {
+        "colorScheme": "~/.local/share/color-schemes/Matugen.colors",
+        "iconTheme": "breeze-dark",
+        "style": "Fusion",
+        "font": { "family": "Inter", "size": 12 },
+        "fontFixed": { "family": "Iosevka Nerd Font", "size": 12 }
+    },
+    "misc": {
+        "menusHaveIcons": true,
+        "singleClickActivate": true,
+        "shortcutsForContextMenus": true
+    }
+}
