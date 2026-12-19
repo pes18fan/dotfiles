@@ -1,0 +1,163 @@
+#!/bin/sh
+set -eu
+
+bail() {
+    echo " Boostrapper failed!"
+    echo " Fix the relevant issues and try rerunning with \`yadm bootstrap\` later on."
+    echo " Exiting..."
+	exit 1
+}
+
+# Checks if the first parameter (command) is available.
+#
+# If the second parameter is non-empty, no output is printed. It is recommended
+# to name that argument 'silent'.
+checkutil() {
+	[ -z "${2:-}" ] && printf '%s' " Checking for $1..."
+	if command -v "$1" >/dev/null; then
+		[ -z "${2:-}" ] && printf "ok!\n"
+		return 0
+	else
+		[ -z "${2:-}" ] && printf "not found!\n"
+		return 1
+	fi
+}
+
+# This function can be called with two parameters:
+#
+# First is obligatory, and is the "question posed".
+# For instance, one may ask "is pizza your favorite meal?", to which the
+# responder may answer Y (yes) or N (no).
+#
+# Second parameter is optional, and can be either Y or N.
+# The reasoning behind this is to have a default answer to the question,
+# resulting in the responder being able to simple press [enter] and skip
+# pressing Y or N, giving the default answer instead.
+ask() {
+	while true; do
+		prompt=""
+		default=""
+
+		if [ "${2}" = "Y" ]; then
+			prompt="Y/n"
+			default=Y
+		elif [ "${2}" = "N" ]; then
+			prompt="y/N"
+			default=N
+		else
+			prompt="y/n"
+			default=
+		fi
+
+		# Ask the question
+		echo " "
+		printf "%s [%s] " "$1" "$prompt"
+		read -r REPLY
+
+		# Default?
+		if [ -z "$REPLY" ]; then
+			REPLY=$default
+		fi
+
+		# Check if the reply is valid
+		case "$REPLY" in
+			Y*|y*) return 0 ;;
+			N*|n*) return 1 ;;
+		esac
+
+	done
+	echo " "
+}
+
+note() {
+    printf " * Note: %s\n" "$1"
+}
+
+clear
+echo " "
+echo " Hello! :D"
+echo " Welcome to the dotfiles bootstrapper, or rather, 'checker'."
+echo " First I'll check if you have the essentials."
+echo " "
+
+checkutil systemctl || ( note "these dotfiles need systemd for now." && bail )
+checkutil fish      || bail
+checkutil foot      || bail
+checkutil fuzzel    || bail
+checkutil matugen   || bail
+checkutil niri      || bail
+checkutil nvim      || bail
+checkutil waybar    || bail
+
+# Niri specific
+echo " "
+checkutil awww     || bail
+checkutil hypridle || bail
+checkutil hyprlock || bail
+checkutil mako     || bail
+
+echo " "
+echo " You have all the essentials!"
+
+shell=${SHELL##*/}
+if [ "$shell" != "fish" ]; then
+    echo " "
+    if ask " Do you want me to change your shell to fish?" Y; then
+        if checkutil chsh; then
+            if chsh -s "$(command -v fish)"; then
+                echo " Changed shell successfully!"
+            else
+                note " chsh failed!"
+            fi
+        else
+            note "couldn't find chsh, so can't change shell"
+        fi
+    fi
+fi
+
+echo " "
+echo " Checking for some optionals to improve your experience..."
+
+echo " "
+printf " Checking if ~/.local/bin is in path..."
+case ":$PATH:" in
+    *:"$HOME/.local/bin":*)
+        printf "ok!\n" ;;
+    *)
+        printf "no! Consider adding it to get some useful goodies\n" ;;
+esac
+
+checkfonts() {
+    echo " "
+    printf " Checking for Iosevka..."
+    ( checkutil grep silent && checkutil fc-list silent ) || return 1
+    if fc-list | grep -E 'IosevkaNerdFont' >/dev/null; then
+        printf "ok!\n"
+        return 0
+    else
+        printf "not found!\n"
+        return 1
+    fi
+}
+
+checkfonts || note "Iosevka Nerd Font not found, install it for a better experience" 
+
+echo " "
+checkutil chafa   || note "chafa not found, interactive walset will not work"
+checkutil fzf     || note "fzf not found, interactive walset will not work"
+checkutil gs      || note "gs not found, pdfcompress will not work"
+checkutil python3 || note "python3 not found, pdfcompress will not work"
+checkutil wl-copy || note "wl-clipboard not found, neovim-to-systemclipboard copy/paste will not work"
+
+echo " "
+checkutil blueman-manager || note "blueman-manager not found, waybar bluetooth click action will not work"
+checkutil nmtui           || note "nmtui not found, waybar network click action will not work"
+checkutil pavucontrol     || note "pavucontrol not found, waybar sound click action will not work"
+
+echo " "
+checkutil bat    || note "bat not found, consider installing for a better 'cat'"
+checkutil eza    || note "eza not found, consider installing for a better 'ls'"
+checkutil zoxide || note "zoxide not found, consider installing for a better 'cd'"
+
+echo " "
+echo " All done!"
