@@ -2,9 +2,6 @@
 --*-* My neovim config *-*--
 ----------------------------
 
--- Occasionally I use nvim straight from the TTY to avoid a whole GUI
-local in_tty = vim.env.TERM and vim.env.TERM:match("^linux")
-
 local map = vim.keymap.set
 
 -- Create autocmds specified in `autocmds`, all in the augroup `name`.
@@ -399,28 +396,21 @@ do
     })
 
     -- Catppuccin, the goated theme
-    -- Don't use it in the TTY though... prefer the default
-    if not in_tty then
-        vim.cmd("colorscheme catppuccin-nvim")
-    end
+    vim.cmd("colorscheme catppuccin-nvim")
 
     -- Oil, the better netrw
     do
         require("mini.icons").setup()
 
         -- Prefer dir.lua in tty
-        if in_tty then
-            map("n", "-", "<Plug>(nvim-dir-up)")
-        else
-            require("oil").setup({
-                default_file_explorer = true,
-                view_options = {
-                    show_hidden = true,
-                },
-                columns = { "icon" },
-            })
-            map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
-        end
+        require("oil").setup({
+            default_file_explorer = true,
+            view_options = {
+                show_hidden = true,
+            },
+            columns = { "icon" },
+        })
+        map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
     end
 
     -- Fuzzy picker
