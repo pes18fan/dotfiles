@@ -83,9 +83,9 @@ function run
 
             cc $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
         case .cpp
-            require g++; or return 1
+            require c++; or return 1
 
-            g++ $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
+            c++ $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
         case .odin
             require odin; or return 1
 
