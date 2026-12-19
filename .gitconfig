@@ -10,8 +10,6 @@
 	a = add -A
 [pull]
 	rebase = true
-[core]
-	editor = nvim
 [fetch]
 	prune = true
 [filter "lfs"]
