@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eu
+set -e
 
 bail() {
     echo " Boostrapper failed!"
@@ -13,12 +13,12 @@ bail() {
 # If the second parameter is non-empty, no output is printed. It is recommended
 # to name that argument 'silent'.
 checkutil() {
-	[ -z "${2:-}" ] && printf '%s' " Checking for $1..."
+	[ -z "$2" ] && printf '%s' " Checking for $1..."
 	if command -v "$1" >/dev/null; then
-		[ -z "${2:-}" ] && printf "ok!\n"
+		[ -z "$2" ] && printf "ok!\n"
 		return 0
 	else
-		[ -z "${2:-}" ] && printf "not found!\n"
+		[ -z "$2" ] && printf "not found!\n"
 		return 1
 	fi
 }
@@ -140,7 +140,7 @@ checkfonts() {
     fi
 }
 
-checkfonts || note "Iosevka Nerd Font not found, install it for a better experience" 
+checkfonts || note "Iosevka Nerd Font not found, install it for a better experience"
 
 echo " "
 checkutil chafa   || note "chafa not found, interactive walset will not work"
@@ -160,4 +160,34 @@ checkutil eza    || note "eza not found, consider installing for a better 'ls'"
 checkutil zoxide || note "zoxide not found, consider installing for a better 'cd'"
 
 echo " "
-echo " All done!"
+echo " Before finishing, I need to set up a wallpaper to ensure matugen"
+echo " generates appropriate color palettes for all the configs."
+echo " Tell me the (absolute) path of some image that you'd like to have as the"
+echo " wallpaper!"
+
+while [ "$wallpath" = "" ]; do
+    printf " Path: "
+    read -r input
+
+    if [ -e "$input" ]; then
+        case $input in
+            *.jpg|*.jpeg|*.png) wallpath="$input" ;;
+            *)
+                echo " "
+                echo " \"$input\" is not a valid image!"
+                echo " Please try again."
+                ;;
+        esac
+    else
+        echo " "
+        echo " \"$input\" is not a file that exists!"
+        echo " Please try again."
+    fi
+done
+
+echo " "
+echo " Setting wallpaper to $wallpath..."
+matugen image "$wallpath" --prefer value
+
+echo " "
+echo " Bootstrap all done! :D"
