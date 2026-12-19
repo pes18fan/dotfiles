@@ -1,0 +1,83 @@
+#!/bin/sh
+set -eu
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+run_term() {
+    if have foot; then exec foot -e "$@"; fi
+    if have ghostty; then exec ghostty -e "$@"; fi
+    if have alacritty; then exec alacritty -e "$@"; fi
+    if have kitty; then exec kitty "$@"; fi
+    if have wezterm; then exec wezterm start -- "$@"; fi
+    if have xterm; then exec xterm -e "$@"; fi
+    exit 1
+}
+
+menu() {
+    if have fuzzel; then exec fuzzel --dmenu; fi
+    if have rofi; then exec rofi -dmenu; fi
+    if have wofi; then exec wofi --dmenu; fi
+    if have bemenu; then exec bemenu; fi
+    if have dmenu; then exec dmenu; fi
+    return 1
+}
+
+launcher() {
+    if have fuzzel; then exec fuzzel; fi
+    if have rofi; then exec rofi -show drun; fi
+    if have wofi; then exec wofi --show drun; fi
+    if have bemenu-run; then exec bemenu-run; fi
+    if have dmenu_run; then exec dmenu_run; fi
+    exit 1
+}
+
+network() {
+    if have nmtui; then run_term nmtui; fi
+    if have nm-connection-editor; then exec nm-connection-editor; fi
+    if have iwctl; then run_term iwctl; fi
+    if have connmanctl; then run_term connmanctl; fi
+    exit 1
+}
+
+bluetooth() {
+    if have blueman-manager; then exec blueman-manager; fi
+    if have overskride; then exec overskride; fi
+    if have bluetuith; then run_term bluetuith; fi
+    if have bluetoothctl; then run_term bluetoothctl; fi
+    exit 1
+}
+
+audio() {
+    if have pavucontrol; then exec pavucontrol; fi
+    if have pwvucontrol; then exec pwvucontrol; fi
+    if have pulsemixer; then run_term pulsemixer; fi
+    if have ncpamixer; then run_term ncpamixer; fi
+    if have alsamixer; then run_term alsamixer; fi
+    exit 1
+}
+
+power() {
+    if have wlogout; then exec wlogout; fi
+
+    choice=$(printf '%s\n' Lock Logout Reboot Shutdown Suspend | menu) || exit 0
+    case "$choice" in
+    Lock)     exec loginctl lock-session ;;
+    Logout)   exec niri msg action quit ;;
+    Reboot)   exec systemctl reboot ;;
+    Shutdown) exec systemctl poweroff ;;
+    Suspend)  exec systemctl suspend ;;
+    *)        exit 1 ;;
+    esac
+}
+
+case "${1-}" in
+launcher)  launcher ;;
+network)   network ;;
+bluetooth) bluetooth ;;
+audio)     audio ;;
+power)     power ;;
+*)
+    printf 'usage: %s {launcher|network|bluetooth|audio|power}\n' "$0" >&2
+    exit 2
+    ;;
+esac

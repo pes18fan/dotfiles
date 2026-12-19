@@ -12,7 +12,7 @@
         ],
     "custom/launcher": {
         "format": "󰀻",
-        "on-click": "fuzzel",
+        "on-click": "waybar-action launcher",
         "tooltip-format": "application menu"
     },
     "niri/workspaces": {
@@ -49,13 +49,13 @@
         "format": "",
         "tooltip-format": "{status}",
         "tooltip-format-connected": "{num_connections} connected\n{device_enumerate}",
-        "on-click": "blueman-manager"
+        "on-click": "waybar-action bluetooth"
     },
     "network": {
         "format-wifi": "󰤨",
         "format-ethernet": "󰈀",
         "format-disconnected": "",
-        "on-click": "foot -e nmtui", 
+        "on-click": "waybar-action network", 
         "tooltip-format-wifi": "connection: wifi\nssid: {essid} ({signalStrength}%)",
         "tooltip-format-ethernet": "connection: ethernet\ninterface: {ifname}",
         "tooltip-format-disconnected": "disconnected"
@@ -66,7 +66,7 @@
         "format-muted": "󰝟",
         "format-icons": ["", "", ""],
         "scroll-step": 1,
-        "on-click": "pavucontrol",
+        "on-click": "waybar-action audio",
         "tooltip": true,
         "tooltip-format": "{desc}",
         "reverse-scrolling": true
@@ -100,7 +100,7 @@
     },
     "custom/power": {
         "format" : "⏻",
-        "on-click": "wlogout",
+        "on-click": "waybar-action power",
         "tooltip": false
     },
     "reload_style_on_change": true
