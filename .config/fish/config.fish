@@ -14,7 +14,7 @@ else
     set --export EDITOR "vi"
 end
 
-if not set -q SSH_AUTH_SOCK
+if not set --query SSH_AUTH_SOCK
     set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
 end
 
@@ -58,7 +58,7 @@ end
 
 # Greeting!
 function fish_greeting
-    set -l GREETING (string join '' \
+    set --local GREETING (string join '' \
         (set_color --bold efcf40)">"\
         (set_color ef9540)"<"\
         (set_color ea3838)">"\
@@ -99,8 +99,8 @@ function run
         return 1
     end
 
-    set -l ext (path extension $argv[1])
-    set -l OUT (path basename -E $argv[1])
+    set --local ext (path extension $argv[1])
+    set --local OUT (path basename -E $argv[1])
 
     switch $ext
         case .c
@@ -177,21 +177,22 @@ function scr
         require asciinema; or return 1
     end
 
-    set -l SCRATCH_DIR "/tmp/scratch-$(random)"
+    set --local SCRATCH_DIR "/tmp/scratch-$(random)"
+    set --local SCRATCH_ENTER '
+        env SCRATCH_WORKSPACE=$SCRATCH_DIR fish -C \'
+            functions -c fish_prompt __fish_prompt_orig
+            function fish_prompt
+                echo [(set_color red)scratch(set_color --reset)]
+                __fish_prompt_orig
+            end\''
+
     mkdir -p $SCRATCH_DIR
     pushd $SCRATCH_DIR
     echo "entering scratch workspace"
 
-    set -l SCRATCH_ENTER 'env SCRATCH_WORKSPACE=$SCRATCH_DIR fish -C \'
-                    functions -c fish_prompt __fish_prompt_orig
-                    function fish_prompt
-                        echo [(set_color red)scratch(set_color --reset)]
-                        __fish_prompt_orig
-                    end\''
-
     if set -ql _flag_record
         asciinema record \
-            $HOME/"$(basename $SCRATCH_DIR)"_recording.txt \
+            $HOME/"$(path basename $SCRATCH_DIR)"_recording.txt \
             -c "$SCRATCH_ENTER"
     else
         eval "$SCRATCH_ENTER"
@@ -212,7 +213,7 @@ function scrsave
 
     set -l destname $argv[1]
     if test -z "$destname"
-        set destname (basename "$SCRATCH_WORKSPACE")
+        set destname (path basename "$SCRATCH_WORKSPACE")
     end
 
     cp -r "$SCRATCH_WORKSPACE" "$HOME/$destname"
