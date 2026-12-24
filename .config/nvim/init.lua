@@ -208,13 +208,6 @@ do
     map("n", "<C-'>", "<C-^>", { desc = "Switch to alternate file" })
     map("i", "<C-c>", "<C-y>", { desc = "Accept completion item" })
 
-    -- Remove arrow keys
-    -- Not really 'remaps' but more like 'unremaps'
-    map({ "n", "i" }, "<Up>", "<nop>")
-    map({ "n", "i" }, "<Down>", "<nop>")
-    map({ "n", "i" }, "<Left>", "<nop>")
-    map({ "n", "i" }, "<Right>", "<nop>")
-
     -- Quickfix and location list mappings
     map("n", "<leader>q", function()
         for _, win in ipairs(vim.fn.getwininfo()) do
