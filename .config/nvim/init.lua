@@ -33,13 +33,13 @@ do
     vim.o.colorcolumn = "80"
     vim.o.cursorline = true   -- Highlight the line the cursor is on
     vim.o.foldlevelstart = 99 -- Always unfold everything in a new buffer
+    vim.o.pumborder = "single"
     vim.o.pumheight = 10
     vim.o.pummaxwidth = 40
     vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top
     vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it
     vim.o.signcolumn = "yes"
     vim.o.winborder = "single" -- set border for floating windows
-    vim.o.pumborder = "single"
     vim.o.wrap = false         -- Don't use word wrapping
 
     -- Indenting
