@@ -44,11 +44,9 @@ do
 
     -- Indenting
     vim.o.autoindent = true
-    vim.o.breakindent = true
     vim.o.expandtab = true -- Turn tabs into spaces
     vim.o.list = true      -- Show tabs and spaces explicitly
     vim.o.shiftwidth = 4
-    vim.o.smartindent = true
     vim.o.softtabstop = 4
     vim.o.tabstop = 4
 
@@ -56,7 +54,6 @@ do
     vim.o.hlsearch = false
     vim.o.ignorecase = true -- Make search not be case-sensitive
     vim.o.smartcase = true  -- ..unless a capital letter is in search
-    vim.o.incsearch = true  -- Show search matches while typing search query
     vim.o.infercase = true
 
     -- Misc
@@ -68,7 +65,7 @@ do
     vim.o.splitright = true           -- Vsplit puts the window to the right
     vim.o.timeoutlen = 300            -- How long it takes before a mapping times out
     vim.o.undofile = true             -- Allow persistent undo
-    vim.o.updatetime = 50
+    vim.o.updatetime = 250            -- Default is 4000 which is really unresponsive
 
     -- custom filetype for my little language
     vim.filetype.add({ extension = { zn = "zen" } })
@@ -102,14 +99,6 @@ do
     --- Common autocmds ---
     do
         augroup("p18f.lsp", {
-            -- Set LSP keybinds
-            { "LspAttach", {
-                callback = function(args)
-                    map("n", "gd", vim.lsp.buf.definition,
-                        { buf = args.buf, desc = "LSP: Go to definition" })
-                end
-            } },
-
             -- Format on save when a LSP that supports formatting is attached
             { "BufWritePre", {
                 callback = function(args)
