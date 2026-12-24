@@ -204,7 +204,8 @@ do
     map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Go to normal mode from terminal" })
 
     -- Delete a matching pair of something
-    map("n", "<leader>m", "mz%x`zx")
+    map("n", "<leader>m", "mz%x`zx",
+        { desc = "Delete a matching pair of the character under the cursor" })
 
     -- Reselect after indenting
     map("v", "<", "<gv", { desc = "Indent left and reselect" })
