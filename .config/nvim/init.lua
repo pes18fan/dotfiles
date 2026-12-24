@@ -43,7 +43,6 @@ do
     vim.o.wrap = false         -- Don't use word wrapping
 
     -- Indenting
-    vim.o.autoindent = true
     vim.o.expandtab = true -- Turn tabs into spaces
     vim.o.list = true      -- Show tabs and spaces explicitly
     vim.o.shiftwidth = 4
@@ -259,7 +258,6 @@ do
                         row = math.floor((vim.o.lines - height) / 2),
                         col = math.floor((vim.o.columns - width) / 2),
                         style = "minimal",
-                        border = "single",
                     })
                 else
                     state.win = vim.api.nvim_open_win(state.buf, true, {
