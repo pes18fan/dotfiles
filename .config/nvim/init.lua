@@ -74,24 +74,15 @@ do
     vim.schedule(function()
         local severity = vim.diagnostic.severity
         vim.diagnostic.config({
-            -- Show signs on top of any other sign, but only for warnings and errors
             signs = {
                 priority = 9999,
-                severity = { min = severity.WARN, max = severity.ERROR, }
+                severity = { min = severity.WARN }
             },
-            underline = {
-                severity = { min = severity.HINT, max = severity.ERROR }
-            },
-
-            -- Show more details immediately for errors on the current line
-            virtual_lines = false,
+            underline = true,
             virtual_text = {
                 current_line = true,
-                severity = { min = severity.ERROR, max = severity.ERROR },
+                severity = { min = severity.ERROR },
             },
-
-            -- Don't update diagnostics when typing
-            update_in_insert = false,
         })
     end)
 
