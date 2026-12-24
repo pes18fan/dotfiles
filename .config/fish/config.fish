@@ -1,6 +1,5 @@
-fish_add_path ~/ols/
+## env vars
 
-# env vars
 if command --query helium-browser
     set --export BROWSER "helium-browser"
 end
@@ -15,6 +14,24 @@ else
     set --export EDITOR "vi"
 end
 
+if not set -q SSH_AUTH_SOCK
+    set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
+end
+
+## initializing some things
+
+if command --query zoxide
+    zoxide init fish | source
+end
+
+if command --query opam
+    eval (opam env)
+end
+
+if command --query niri
+    niri completions fish | source
+end
+
 if command --query eza
     function ls --wraps="eza"
         eza $argv
@@ -25,10 +42,10 @@ if command --query eza
     end
 end
 
-# Aliases
+## Aliases
+
 alias la "ls -a"
 alias ll "ls -l"
-
 alias rm "rm -i" # Good idea to avoid accidentally annihilating files
 
 if command --query fastfetch
@@ -37,9 +54,16 @@ if command --query fastfetch
     end
 end
 
+## Functions
+
+# Greeting!
 function fish_greeting
-    echo (set_color --bold efcf40)">"(set_color ef9540)"<"(set_color ea3838)">"(set_color normal) "welcome to fish, the friendly interactive shell"
-    echo ""
+    set -l GREETING (string join '' \
+        (set_color --bold efcf40)">"\
+        (set_color ef9540)"<"\
+        (set_color ea3838)">"\
+        (set_color normal)" " "welcome to fish, the friendly interactive shell")
+    printf "%s\n\n" "$GREETING"
 end
 
 # param 1: command name
@@ -62,6 +86,7 @@ end
 
 # Function to compile and run various types of source files
 # Only works for relative links
+# Param 1: The path to the file
 # If extra arguments are passed, those will go to the compiler or interpreter
 function run
     if not test -n "$argv[1]"
@@ -80,44 +105,33 @@ function run
     switch $ext
         case .c
             require cc; or return 1
-
             cc $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
         case .cpp
             require c++; or return 1
-
             c++ $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
         case .odin
             require odin; or return 1
-
             odin run $argv[1] -file $argv[2..] || rm -f $OUT
         case .lua
             require lua; or return 1
-
             lua $argv[1] $argv[2..]
         case .py
             require python3; or return 1
-
             python3 $argv[1] $argv[2..]
         case .cr
             require crystal; or return 1
-
             crystal run $argv[1] $argv[2..]
         case .rs
             require rustc; or return 1
-
             rustc $argv[1] $argv[2..] && ./$OUT || rm -f $OUT
         case .dart
             require dart; or return 1
-
-            # Allow assertions to work
-            dart --enable-asserts $argv[1] $argv[2..]
+            dart --enable-asserts $argv[1] $argv[2..] # Allow assertions to work
         case .zn
             require zen; or return 1
-
             zen $argv[1] $argv[2..]
         case .zig
             require zig; or return 1
-
             zig run $argv[1] $argv[2..]
         case "*"
             echo "$ext is not a filetype supported by run." 1>&2
@@ -142,6 +156,7 @@ end
 
 # Function to make a directory and switch to it
 # Simple but quite useful
+# Param 1: name of directory
 function mkcd --wraps="mkdir"
     mkdir -p $argv[1] $argv[2..]
     and cd $argv[1]
@@ -149,6 +164,8 @@ end
 
 # Create a temporary scratch workspace (directory) and open a shell in it
 # Once you close the shell the entire directory will be deleted
+# Provide the -r or --record flag to record the session in a text file. This
+# functionality needs asciinema to be installed.
 function scr
     argparse 'h/help' 'r/record' -- $argv; or return
     if set -ql _flag_h
@@ -160,22 +177,29 @@ function scr
         require asciinema; or return 1
     end
 
-    set -l tdir "/tmp/scratch-$(random)"
-    mkdir -p $tdir
-    pushd $tdir
+    set -l SCRATCH_DIR "/tmp/scratch-$(random)"
+    mkdir -p $SCRATCH_DIR
+    pushd $SCRATCH_DIR
     echo "entering scratch workspace"
 
+    set -l SCRATCH_ENTER 'env SCRATCH_WORKSPACE=$SCRATCH_DIR fish -C \'
+                    functions -c fish_prompt __fish_prompt_orig
+                    function fish_prompt
+                        echo [(set_color red)scratch(set_color --reset)]
+                        __fish_prompt_orig
+                    end\''
+
     if set -ql _flag_record
-        asciinema record $HOME/"$(basename $tdir)"_recording.txt -c 'env SCRATCH_WORKSPACE=$tdir fish -C \
-            \'functions -c fish_prompt __fish_prompt_orig; function fish_prompt; echo [(set_color red)scratch(set_color --reset)]; __fish_prompt_orig; end\''
+        asciinema record \
+            $HOME/"$(basename $SCRATCH_DIR)"_recording.txt \
+            -c "$SCRATCH_ENTER"
     else
-        env SCRATCH_WORKSPACE=$tdir fish -C \
-            'functions -c fish_prompt __fish_prompt_orig; function fish_prompt; echo [(set_color red)scratch(set_color --reset)]; __fish_prompt_orig; end'
+        eval "$SCRATCH_ENTER"
     end
 
     echo "exiting scratch workspace"
     popd
-    rm -rf $tdir
+    rm -rf $SCRATCH_DIR
 end
 
 # Copy the current scratch workspace to $HOME
@@ -193,21 +217,4 @@ function scrsave
 
     cp -r "$SCRATCH_WORKSPACE" "$HOME/$destname"
     echo "scratch workspace saved as ~/$destname!"
-end
-
-# get the ssh-agent variable
-if not set -q SSH_AUTH_SOCK
-    set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
-end
-
-if command --query zoxide
-    zoxide init fish | source
-end
-
-if command --query opam
-    eval (opam env)
-end
-
-if command --query niri
-    niri completions fish | source
 end
