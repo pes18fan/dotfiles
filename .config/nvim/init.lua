@@ -27,19 +27,19 @@ do
     require("vim._core.ui2").enable() -- nicer UI
 
     -- Visual
-    vim.o.nu = true             -- Enable line numbers
+    vim.o.number = true         -- Enable line numbers
     vim.o.relativenumber = true -- Relative line numbers
 
     vim.o.colorcolumn = "80"
-    vim.o.cursorline = true    -- Highlight the line the cursor is on
-    vim.o.foldlevelstart = 99  -- Always unfold everything in a new buffer
-    vim.o.pumborder = "single" -- border for popup menu
+    vim.o.cursorline = true   -- Highlight the line the cursor is on
+    vim.o.foldlevelstart = 99 -- Always unfold everything in a new buffer
     vim.o.pumheight = 10
     vim.o.pummaxwidth = 40
     vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top
     vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it
     vim.o.signcolumn = "yes"
     vim.o.winborder = "single" -- set border for floating windows
+    vim.o.pumborder = "single"
     vim.o.wrap = false         -- Don't use word wrapping
 
     -- Indenting
@@ -53,13 +53,14 @@ do
     vim.o.tabstop = 4
 
     -- Search options
-    vim.o.hlsearch = false  -- Do not highlight matches of search queries
+    vim.o.hlsearch = false
     vim.o.ignorecase = true -- Make search not be case-sensitive
     vim.o.smartcase = true  -- ..unless a capital letter is in search
     vim.o.incsearch = true  -- Show search matches while typing search query
     vim.o.infercase = true
 
     -- Misc
+    vim.o.completeopt = "menu,menuone,noinsert,fuzzy,popup"
     vim.o.confirm = true              -- If attempting to close an unsaved file ask if you wanna save it
     vim.o.exrc = true                 -- Project-local configs
     vim.o.jumpoptions = "clean,stack" -- Make jumplist a stack
