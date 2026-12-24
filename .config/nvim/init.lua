@@ -151,8 +151,8 @@ do
         "lua_ls",   -- Lua
         "ocamllsp", -- OCaml
         "ols",      -- Odin
-        "roc_ls",
         "ts_ls",    -- Typescript, Javascript
+        "tinymist", -- Typst
         "ty",       -- Python
         "zls",      -- Zig
     })
@@ -202,6 +202,9 @@ do
 
     -- Double esc to go to normal mode from terminal
     map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Go to normal mode from terminal" })
+
+    -- Delete a matching pair of something
+    map("n", "<leader>m", "mz%x`zx")
 
     -- Reselect after indenting
     map("v", "<", "<gv", { desc = "Indent left and reselect" })
