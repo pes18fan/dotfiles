@@ -384,10 +384,10 @@ do
 
     -- All plugins!
     vim.pack.add({
-        gh "saghen/blink.lib", gh "saghen/blink.cmp",        -- Autocomplete
         { src = gh "catppuccin/nvim", name = "catppuccin" }, -- Cute theme :D
         gh "j-hui/fidget.nvim",                              -- Little eye candy for notifications :)
         gh "lewis6991/gitsigns.nvim",                        -- Git info in editor, staging hunks
+        gh "nvim-mini/mini.completion",                      -- Autocomplete
         gh "nvim-mini/mini.icons",                           -- Icon pack
         gh "nvim-mini/mini.pick",                            -- Fuzzy finder
         gh "nvim-mini/mini.statusline",                      -- Statusline
@@ -424,6 +424,7 @@ do
 
     -- simple statusline
     require("mini.statusline").setup()
+    require("mini.completion").setup()
 
     -- eye candy!
     require("fidget").setup({
@@ -431,22 +432,4 @@ do
             override_vim_notify = true,
         },
     })
-
-    -- Autocomplete
-    do
-        local blink = require("blink.cmp")
-        blink.setup({
-            keymap = {
-                preset = "default",
-                ["<C-c>"] = { "select_and_accept" },
-            },
-            signature = { enabled = true },
-            completion = {
-                documentation = { auto_show = true },
-            },
-        })
-        vim.lsp.config("*", {
-            capabilities = blink.get_lsp_capabilities(),
-        })
-    end
 end
