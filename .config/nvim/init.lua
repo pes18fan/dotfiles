@@ -364,25 +364,6 @@ do
                 end
             } },
         })
-
-        augroup("p18f.plugin.blink", {
-            { "PackChanged", {
-                callback = function(args)
-                    local name, kind = args.data.spec.name, args.data.kind
-                    if name == "blink.cmp" and (kind == "install" or kind == "update") then
-                        local opts = {
-                            prompt = "rebuild blink rust library? (y/N): ",
-                            scope = "buffer",
-                        }
-                        vim.ui.input(opts, function(ans)
-                            if ans == "y" or ans == "Y" then
-                                require("blink.cmp").build():pwait()
-                            end
-                        end)
-                    end
-                end
-            } }
-        })
     end
 
     -- All plugins!
@@ -427,7 +408,19 @@ do
 
     -- simple statusline
     require("mini.statusline").setup()
+
+    -- Autocomplete
     require("mini.completion").setup()
+
+    -- For some reason <CR> accepts completion as well and can't be directly
+    -- disabled, so need this workaround
+    map("i", "<CR>", function()
+        if vim.fn.complete_info().selected ~= -1 then
+            return "<C-e><CR>"
+        else
+            return "<CR>"
+        end
+    end, { expr = true })
 
     -- eye candy!
     require("fidget").setup({
