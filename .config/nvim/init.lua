@@ -381,14 +381,17 @@ do
         gh "stevearc/oil.nvim",                              -- File explorer
     })
 
-    -- Catppuccin, the goated theme
-    vim.cmd("colorscheme catppuccin-nvim")
+    -- Prefer default theme and use 256 colors in TTY (linux VT)
+    local in_tty = vim.env.TERM and vim.env.TERM:match("^linux")
+    if not in_tty then
+        vim.cmd("colorscheme catppuccin-nvim")
+    else
+        vim.o.termguicolors = false
+    end
 
-    -- Oil, the better netrw
     do
         require("mini.icons").setup()
 
-        -- Prefer dir.lua in tty
         require("oil").setup({
             default_file_explorer = true,
             view_options = {
@@ -399,7 +402,6 @@ do
         map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
     end
 
-    -- Fuzzy picker
     do
         local pick = require("mini.pick")
         pick.setup()
@@ -407,10 +409,7 @@ do
         map("n", "<leader>f", pick.builtin.grep_live, { desc = "Live grep" })
     end
 
-    -- simple statusline
     require("mini.statusline").setup()
-
-    -- Autocomplete
     require("mini.completion").setup()
 
     -- For some reason <CR> accepts completion as well and can't be directly
