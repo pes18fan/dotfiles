@@ -24,7 +24,7 @@ end
 ----------------------
 do
     vim.loader.enable()               -- faster startup
-    require("vim._core.ui2").enable() -- nicer UI
+    require("vim._core.ui2").enable() -- better cmdline/messages
 
     -- Visual
     vim.o.number = true         -- Enable line numbers
