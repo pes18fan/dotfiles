@@ -142,7 +142,6 @@ end
 do
     -- map <space> as the leader
     vim.g.mapleader = " "
-    vim.g.maplocalleader = "\\"
 
     -- move highlighted stuff around effortlessly pressing J and K
     map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move highlighted text down one line" })
