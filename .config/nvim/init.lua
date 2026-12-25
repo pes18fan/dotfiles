@@ -194,7 +194,23 @@ do
 
     -- Remap some defaults to be more 'sane'
     map("n", "<C-'>", "<C-^>", { desc = "Switch to alternate file" })
-    map("i", "<C-c>", "<C-y>", { desc = "Accept completion item" })
+    map("i", "<C-c>", function()
+        if vim.fn.complete_info().selected ~= -1 then
+            return "<C-y>"
+        else
+            return "<C-c>"
+        end
+    end, { expr = true, desc = "Accept completion item if menu is open" })
+
+    -- For some reason <CR> accepts completion as well and can't be directly
+    -- disabled, so need this workaround
+    map("i", "<CR>", function()
+        if vim.fn.complete_info().selected ~= -1 then
+            return "<C-e><CR>"
+        else
+            return "<CR>"
+        end
+    end, { expr = true })
 
     -- Quickfix and location list mappings
     map("n", "<leader>q", function()
@@ -377,16 +393,6 @@ do
 
     require("mini.statusline").setup()
     require("mini.completion").setup()
-
-    -- For some reason <CR> accepts completion as well and can't be directly
-    -- disabled, so need this workaround
-    map("i", "<CR>", function()
-        if vim.fn.complete_info().selected ~= -1 then
-            return "<C-e><CR>"
-        else
-            return "<CR>"
-        end
-    end, { expr = true })
 
     -- eye candy!
     require("fidget").setup({
