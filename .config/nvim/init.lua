@@ -96,7 +96,6 @@ do
                         bufnr = args.buf,
                         method = "textDocument/formatting",
                     })
-
                     if #clients > 0 then
                         vim.lsp.buf.format({ bufnr = args.buf })
                     end
@@ -362,7 +361,6 @@ do
 
     do
         require("mini.icons").setup()
-
         require("oil").setup({
             view_options = {
                 show_hidden = true,
