@@ -1,17 +1,19 @@
+fish_vi_key_bindings
+
 ## env vars
 
 if command --query helium-browser
-    set --export BROWSER "helium-browser"
+    set --export BROWSER helium-browser
 end
 
 if command --query nvim
-    set --export EDITOR "nvim"
+    set --export EDITOR nvim
     set --export SUDO_EDITOR "nvim --clean"
 else if command --query vim
-    set --export EDITOR "vim"
+    set --export EDITOR vim
     set --export SUDO_EDITOR "vim --clean"
 else
-    set --export EDITOR "vi"
+    set --export EDITOR vi
 end
 
 if not set --query SSH_AUTH_SOCK
@@ -32,16 +34,6 @@ if command --query niri
     niri completions fish | source
 end
 
-if command --query eza
-    function ls --wraps="eza"
-        eza $argv
-    end
-
-    function tree --wraps="eza"
-        eza -T $argv
-    end
-end
-
 ## Aliases
 
 alias la "ls -a"
@@ -51,6 +43,16 @@ alias rm "rm -i" # Good idea to avoid accidentally annihilating files
 if command --query fastfetch
     function neofetch --wraps="fastfetch"
         fastfetch --config neofetch $argv
+    end
+end
+
+if command --query eza
+    function ls --wraps="eza"
+        eza $argv
+    end
+
+    function tree --wraps="eza"
+        eza -T $argv
     end
 end
 
@@ -99,10 +101,10 @@ function run
         return 1
     end
 
-    set --local ext (path extension $argv[1])
+    set --local EXT (path extension $argv[1])
     set --local OUT (path basename -E $argv[1])
 
-    switch $ext
+    switch $EXT
         case .c
             require cc; or return 1
             cc $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
@@ -134,7 +136,7 @@ function run
             require zig; or return 1
             zig run $argv[1] $argv[2..]
         case "*"
-            echo "$ext is not a filetype supported by run." 1>&2
+            echo "$EXT is not a filetype supported by run." 1>&2
             echo "Available options: c, cpp, odin, lua, py, cr, rs, dart, zn, zig" 1>&2
             return 1
     end
@@ -167,7 +169,7 @@ end
 # Provide the -r or --record flag to record the session in a text file. This
 # functionality needs asciinema to be installed.
 function scr
-    argparse 'h/help' 'r/record' -- $argv; or return
+    argparse h/help r/record -- $argv; or return
     if set -ql _flag_h
         echo "usage: scr [-h | --help] [-r | --record]"
         return 0
