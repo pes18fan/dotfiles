@@ -29,10 +29,9 @@ do
     -- Visual
     vim.o.number = true         -- Enable line numbers
     vim.o.relativenumber = true -- Relative line numbers
-
     vim.o.colorcolumn = "80"
-    vim.o.cursorline = true   -- Highlight the line the cursor is on
-    vim.o.foldlevelstart = 99 -- Always unfold everything in a new buffer
+    vim.o.cursorline = true     -- Highlight the line the cursor is on
+    vim.o.foldlevelstart = 99   -- Always unfold everything in a new buffer
     vim.o.pumborder = "single"
     vim.o.pumheight = 10
     vim.o.pummaxwidth = 40
@@ -156,22 +155,6 @@ do
     -- Press <leader>s to start replacing the word you pressed that on
     map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
         { desc = "Replace all occurences of word under cursor" })
-
-    -- Quick shorthand for a local vimgrep
-    map("n", "<leader>/", function()
-        local opts = { prompt = "local-vimgrep: ", scope = "buffer" }
-        vim.ui.input(opts, function(pattern)
-            if not pattern or pattern == "" then
-                return
-            end
-            vim.api.nvim_cmd({
-                cmd = "vimgrep",
-                args = { "/" .. vim.fn.escape(pattern, "/") .. "/gj", "%" },
-                mods = { silent = true },
-            }, {})
-            vim.cmd("copen")
-        end)
-    end, { desc = "Run a vimgrep on the current buffer" })
 
     -- Split easily
     map("n", "<leader>-", ":split<CR>", { desc = "Split horizontally" })
@@ -387,8 +370,8 @@ do
     do
         local pick = require("mini.pick")
         pick.setup()
-        map("n", "<leader>e", pick.builtin.files, { desc = "Find files" })
-        map("n", "<leader>f", pick.builtin.grep_live, { desc = "Live grep" })
+        map("n", "<leader>f", pick.builtin.files, { desc = "Find files" })
+        map("n", "<leader>/", pick.builtin.grep_live, { desc = "Live grep" })
     end
 
     require("mini.statusline").setup()
