@@ -3,21 +3,8 @@
 ----------------------------
 
 local map = vim.keymap.set
-
--- Create autocmds specified in `autocmds`, all in the augroup `name`.
--- Provides similar organization as with :augroup.
--- If the augroup `name` already exists it will be cleared. So be careful to run
--- this only once for each augroup.
----@param name string
----@param autocmds [vim.api.keyset.events|vim.api.keyset.events[], vim.api.keyset.create_autocmd][]
-local function augroup(name, autocmds)
-    local g = vim.api.nvim_create_augroup(name, { clear = true })
-    for _, autocmd in ipairs(autocmds) do
-        local event = autocmd[1]
-        local opts = vim.tbl_extend("force", autocmd[2], { group = g })
-        vim.api.nvim_create_autocmd(event, opts)
-    end
-end
+local autocmd = vim.api.nvim_create_autocmd
+local augroup = vim.api.nvim_create_augroup
 
 ----------------------
 -- General settings --
@@ -94,38 +81,46 @@ do
 
     --- Common autocmds ---
     do
-        augroup("p18f.lsp", {
+        local lsp_group = augroup("p18f.lsp", { clear = true })
+        autocmd("BufWritePre", {
+            group = lsp_group,
             -- Format on save when a LSP that supports formatting is attached
-            { "BufWritePre", {
-                callback = function(args)
-                    local clients = vim.lsp.get_clients({
-                        bufnr = args.buf,
-                        method = "textDocument/formatting",
-                    })
-                    if #clients > 0 then
-                        vim.lsp.buf.format({ bufnr = args.buf })
-                    end
+            callback = function(args)
+                local clients = vim.lsp.get_clients({
+                    bufnr = args.buf,
+                    method = "textDocument/formatting",
+                })
+                if #clients > 0 then
+                    vim.lsp.buf.format({ bufnr = args.buf })
                 end
-            } }
+            end
         })
 
-        -- Filetype specific things
-        augroup("p18f.filetype", {
-            { "FileType", {
-                pattern = "odin",
-                callback = function(args)
-                    vim.bo[args.buf].expandtab = false
-                end
-            } }
+        -- Filetype specific stuff
+        local filetype_group = augroup("p18f.filetype", { clear = true })
+        autocmd("FileType", {
+            group = filetype_group,
+            pattern = "odin",
+            callback = function(args)
+                vim.bo[args.buf].expandtab = false
+            end
         })
 
-        augroup("p18f.misc", {
+        do
+            local misc_group = augroup("p18f.misc", { clear = true })
+
             -- Highlight when yanking text, very cool
-            { "TextYankPost", { callback = function() vim.hl.hl_op() end } },
+            autocmd("TextYankPost", {
+                group = misc_group,
+                callback = function() vim.hl.hl_op() end,
+            })
 
             -- Resize all windows appropriately when nvim is resized
-            { "VimResized",   { pattern = "*", command = [[ wincmd = ]] } }
-        })
+            autocmd("VimResized", {
+                group = misc_group,
+                command = "wincmd ="
+            })
+        end
     end
 
     -- Lsps!
@@ -220,7 +215,7 @@ do
                 return
             end
         end
-        vim.cmd("silent! lopen")
+        vim.cmd("silent! lopen") -- silent to avoid it screaming about "NO LOCATION LIST"
     end, { desc = "Show diagnostics in location list if there are any, or close it" })
 end
 
@@ -308,38 +303,39 @@ do
 
     -- Autocmds dealing with plugins
     do
-        augroup("p18f.plugin.nvim-treesitter", {
-            -- Setup treesitter alongside its indentation and folds
-            -- NOTE: Eventually neovim will probably upstream nvim-treesitter's
-            -- indentexpr, at that point this autocmd should move outside of this
-            -- augroup
-            { "FileType", {
-                callback = function(args)
-                    local buf = args.buf
-                    local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
-                    if lang and vim.treesitter.language.add(lang) then
-                        vim.treesitter.start(buf, lang)
-                        vim.bo[buf].indentexpr = require("nvim-treesitter").indentexpr
-                        vim.wo[0].foldmethod = "expr"
-                        vim.wo[0].foldexpr = vim.treesitter.foldexpr
-                    else
-                        vim.wo[0].foldmethod = "syntax"
-                    end
-                end
-            } },
+        local nvim_treesitter_group = augroup("p18f.plugin.nvim-treesitter", { clear = true })
 
-            -- Update treesitter parsers when nvim-treesitter updates
-            { "PackChanged", {
-                callback = function(args)
-                    local name, kind = args.data.spec.name, args.data.kind
-                    if name == "nvim-treesitter" and kind == "update" then
-                        if not args.data.active then
-                            vim.cmd("packadd nvim-treesitter")
-                        end
-                        vim.cmd("TSUpdate")
-                    end
+        -- Setup treesitter alongside its indentation and folds
+        -- NOTE: Eventually neovim will probably upstream nvim-treesitter's
+        -- indentexpr, at that point this autocmd should move outside of this
+        -- augroup
+        autocmd("FileType", {
+            group = nvim_treesitter_group,
+            callback = function(args)
+                local buf = args.buf
+                local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+                if lang and vim.treesitter.language.add(lang) then
+                    vim.treesitter.start(buf, lang)
+                    vim.bo[buf].indentexpr = require("nvim-treesitter").indentexpr
+                    vim.wo[0].foldmethod = "expr"
+                    vim.wo[0].foldexpr = vim.treesitter.foldexpr
+                else
+                    vim.wo[0].foldmethod = "syntax"
                 end
-            } },
+            end
+        })
+
+        autocmd("PackChanged", {
+            group = nvim_treesitter_group,
+            callback = function(args)
+                local name, kind = args.data.spec.name, args.data.kind
+                if name == "nvim-treesitter" and kind == "update" then
+                    if not args.data.active then
+                        vim.cmd("packadd nvim-treesitter")
+                    end
+                    vim.cmd("TSUpdate")
+                end
+            end
         })
     end
 
@@ -378,8 +374,8 @@ do
     do
         local pick = require("mini.pick")
         pick.setup()
-        map("n", "<leader>f", pick.builtin.files, { desc = "Find files" })
-        map("n", "<leader>/", pick.builtin.grep_live, { desc = "Live grep" })
+        map("n", "<leader>f", pick.builtin.files, { desc = "Open file picker" })
+        map("n", "<leader>/", pick.builtin.grep_live, { desc = "Open live grep" })
     end
 
     require("mini.statusline").setup()
