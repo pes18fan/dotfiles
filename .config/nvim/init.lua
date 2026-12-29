@@ -73,17 +73,13 @@ do
     vim.schedule(function()
         local severity = vim.diagnostic.severity
         vim.diagnostic.handlers.loclist = {
-            show = function(_, _, _, opts)
+            show = function()
                 local winid = vim.api.nvim_get_current_win()
-                vim.diagnostic.setloclist(opts.loclist)
+                vim.diagnostic.setloclist({ open = false })
                 vim.api.nvim_set_current_win(winid)
             end,
         }
         vim.diagnostic.config({
-            loclist = {
-                open = false,
-                severity = { min = severity.HINT }
-            },
             signs = {
                 priority = 9999,
                 severity = { min = severity.WARN }
