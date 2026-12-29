@@ -79,11 +79,11 @@ binds {
     XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
     XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
 
-    // Dismiss notifications
-    Mod+Q  hotkey-overlay-title="Dismiss notifications (makoctl)" { spawn "makoctl" "dismiss"; }
-
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+
+    // Dismiss notifications
+    Mod+Q hotkey-overlay-title="Dismiss notifications (makoctl)" { spawn "makoctl" "dismiss"; }
 
     Mod+O repeat=false { toggle-overview; }
 
@@ -146,8 +146,8 @@ binds {
     //     spawn-sh "wl-mirror $(niri msg --json focused-output | jq -r .name)";
     // }
 
-    Mod+Home { focus-column-first; }
-    Mod+End  { focus-column-last; }
+    Mod+Home      { focus-column-first; }
+    Mod+End       { focus-column-last; }
     Mod+Ctrl+Home { move-column-to-first; }
     Mod+Ctrl+End  { move-column-to-last; }
 
@@ -165,15 +165,15 @@ binds {
     Mod+Shift+U         { move-workspace-down; }
     Mod+Shift+I         { move-workspace-up; }
 
-    Mod+1 { focus-workspace 1; }
-    Mod+2 { focus-workspace 2; }
-    Mod+3 { focus-workspace 3; }
-    Mod+4 { focus-workspace 4; }
-    Mod+5 { focus-workspace 5; }
-    Mod+6 { focus-workspace 6; }
-    Mod+7 { focus-workspace 7; }
-    Mod+8 { focus-workspace 8; }
-    Mod+9 { focus-workspace 9; }
+    Mod+1       { focus-workspace 1; }
+    Mod+2       { focus-workspace 2; }
+    Mod+3       { focus-workspace 3; }
+    Mod+4       { focus-workspace 4; }
+    Mod+5       { focus-workspace 5; }
+    Mod+6       { focus-workspace 6; }
+    Mod+7       { focus-workspace 7; }
+    Mod+8       { focus-workspace 8; }
+    Mod+9       { focus-workspace 9; }
     Mod+Shift+1 { move-column-to-workspace 1; }
     Mod+Shift+2 { move-column-to-workspace 2; }
     Mod+Shift+3 { move-column-to-workspace 3; }
@@ -190,23 +190,23 @@ binds {
     Mod+Comma  { consume-window-into-column; }
     Mod+Period { expel-window-from-column; }
 
-    Mod+R { switch-preset-column-width; }
+    Mod+R       { switch-preset-column-width; }
     Mod+Shift+R { switch-preset-column-width-back; }
 
     Mod+Ctrl+Shift+R { switch-preset-window-height; }
-    Mod+Ctrl+R { reset-window-height; }
+    Mod+Ctrl+R       { reset-window-height; }
 
-    Mod+F { maximize-column; }
+    Mod+F       { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
 
     // While maximize-column leaves gaps and borders around the window,
-    // maximize-window-to-edges doesn't: the window expands to the edges of the screen.
-    // This bind corresponds to normal window maximizing,
-    // e.g. by double-clicking on the titlebar.
+    // maximize-window-to-edges doesn't: the window expands to the edges of the
+    // screen. This bind corresponds to normal window maximizing, e.g. by
+    // double-clicking on the titlebar.
     Mod+M { maximize-window-to-edges; }
 
-    // Expand the focused column to space not taken up by other fully visible columns.
-    // Makes the column "fill the rest of the space".
+    // Expand the focused column to space not taken up by other fully visible
+    // columns. Makes the column "fill the rest of the space".
     Mod+Ctrl+F { expand-column-to-available-width; }
 
     Mod+C { center-column; }
@@ -224,31 +224,32 @@ binds {
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // Toggle tabbed column display mode.
-    // Windows in this column will appear as vertical tabs,
-    // rather than stacked on top of each other.
+    // Windows in this column will appear as vertical tabs, rather than stacked
+    // on top of each other.
     Mod+T { toggle-column-tabbed-display; }
 
     // Switch keyboard layouts.
     Mod+grave { switch-layout "next"; }
 
-    Print      hotkey-overlay-title="Take a screenshot of a region" { screenshot; }
+    Print      hotkey-overlay-title="Take a screenshot of a region"         { screenshot; }
     Ctrl+Print hotkey-overlay-title="Take a screenshot of the whole screen" { screenshot-screen; }
-    Alt+Print  hotkey-overlay-title="Take a screenshot of a window" { screenshot-window; }
+    Alt+Print  hotkey-overlay-title="Take a screenshot of a window"         { screenshot-window; }
 
-    // Applications such as remote-desktop clients and software KVM switches may
-    // request that niri stops processing the keyboard shortcuts defined here
-    // so they may, for example, forward the key presses as-is to a remote machine.
-    // It's a good idea to bind an escape hatch to toggle the inhibitor,
-    // so a buggy application can't hold your session hostage.
+    // Applications such as remote-desktop clients and software KVM switches
+    // may request that niri stops processing the keyboard shortcuts defined
+    // here so they may, for example, forward the key presses as-is to a remote
+    // machine. It's a good idea to bind an escape hatch to toggle the
+    // inhibitor, so a buggy application can't hold your session hostage.
     //
-    // The allow-inhibiting=false property can be applied to other binds as well,
-    // which ensures niri always processes them, even when an inhibitor is active.
+    // The allow-inhibiting=false property can be applied to other binds as
+    // well, which ensures niri always processes them, even when an inhibitor
+    // is active.
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
-    Mod+Shift+E { quit; }
+    Mod+Shift+E     { quit; }
     Ctrl+Alt+Delete { quit; }
 
-    // Powers off the monitors. To turn them back on, do any input like
-    // moving the mouse or pressing any other key.
+    // Powers off the monitors. To turn them back on, do any input like moving
+    // the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
 }
