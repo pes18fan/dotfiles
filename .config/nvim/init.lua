@@ -69,10 +69,21 @@ do
     vim.filetype.add({ extension = { zn = "zen" } })
 
     -- Diagnostic setup
-    -- Options stolen from minimax :P
+    -- Some opts stolen from minimax :P
     vim.schedule(function()
         local severity = vim.diagnostic.severity
+        vim.diagnostic.handlers.loclist = {
+            show = function(_, _, _, opts)
+                local winid = vim.api.nvim_get_current_win()
+                vim.diagnostic.setloclist(opts.loclist)
+                vim.api.nvim_set_current_win(winid)
+            end,
+        }
         vim.diagnostic.config({
+            loclist = {
+                open = false,
+                severity = { min = severity.HINT }
+            },
             signs = {
                 priority = 9999,
                 severity = { min = severity.WARN }
@@ -131,6 +142,7 @@ do
         "ts_ls",    -- Typescript, Javascript
         "tinymist", -- Typst
         "ty",       -- Python
+        "superhtml",
         "zls",      -- Zig
     })
 end
@@ -212,7 +224,7 @@ do
                 return
             end
         end
-        vim.diagnostic.setloclist()
+        vim.cmd("silent! lopen")
     end, { desc = "Show diagnostics in location list if there are any, or close it" })
 end
 
