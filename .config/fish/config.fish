@@ -22,16 +22,16 @@ end
 
 ## initializing some things
 
-if command --query zoxide
-    zoxide init fish | source
-end
-
 if command --query opam
     eval (opam env)
 end
 
 if command --query niri
     niri completions fish | source
+end
+
+if command --query zoxide
+    zoxide init fish | source
 end
 
 ## Aliases
