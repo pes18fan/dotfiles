@@ -107,13 +107,13 @@ function run
     switch $EXT
         case .c
             require cc; or return 1
-            cc $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
+            cc $argv[1] -o $OUT $argv[2..] && ./$OUT && rm -f $OUT
         case .cpp
             require c++; or return 1
-            c++ $argv[1] -o $OUT $argv[2..] && ./$OUT || rm -f $OUT
+            c++ $argv[1] -o $OUT $argv[2..] && ./$OUT && rm -f $OUT
         case .odin
             require odin; or return 1
-            odin run $argv[1] -file $argv[2..] || rm -f $OUT
+            odin run $argv[1] -file $argv[2..] && rm -f $OUT
         case .lua
             require lua; or return 1
             lua $argv[1] $argv[2..]
@@ -125,10 +125,13 @@ function run
             crystal run $argv[1] $argv[2..]
         case .rs
             require rustc; or return 1
-            rustc $argv[1] $argv[2..] && ./$OUT || rm -f $OUT
+            rustc $argv[1] $argv[2..] && ./$OUT && rm -f $OUT
         case .dart
             require dart; or return 1
             dart --enable-asserts $argv[1] $argv[2..] # Allow assertions to work
+        case .go
+            require go; or return 1
+            go run $argv[1] $argv[2..]
         case .zn
             require zen; or return 1
             zen $argv[1] $argv[2..]
