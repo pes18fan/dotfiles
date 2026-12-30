@@ -97,6 +97,7 @@ checkutil hyprlock || bail
 checkutil mako     || bail
 
 # Check for qtengine
+found_qtengine=""
 printf " Checking for qtengine..."
 for dir in \
     /usr/lib/qt6/plugins/platformthemes \
@@ -106,14 +107,16 @@ for dir in \
 do
     if [ -f "$dir/libqt6engine-plugin.so" ] || [ -f "$dir/libqt5engine-plugin.so" ]; then
         printf "ok!\n"
+        found_qtengine=1
         break
-    else
-        printf "not found!\n"
-        bail
     fi
 done
+if [ -z "$found_qtengine" ]; then
+    printf "not found!\n" && bail
+fi
 
 # Check for hyprpolkitagent
+found_hyprpolkitagent=""
 printf " Checking for hyprpolkitagent..."
 for path in \
     /usr/lib/hyprpolkitagent/hyprpolkitagent \
@@ -122,12 +125,13 @@ for path in \
 do
     if [ -x "$path" ]; then
         printf "ok!\n"
+        found_hyprpolkitagent=1
         break
-    else
-        printf "not found!\n"
-        bail
     fi
 done
+if [ -z "$found_hyprpolkitagent" ]; then
+    printf "not found!\n" && bail
+fi
 
 echo " "
 echo " You have all the essentials!"
