@@ -51,6 +51,7 @@ do
     vim.o.timeoutlen = 300            -- How long it takes before a mapping times out
     vim.o.undofile = true             -- Allow persistent undo
     vim.o.updatetime = 250            -- Default is 4000 which is really unresponsive
+    vim.opt.shortmess:append("c")     -- Filter out all the autocompletion messages
 
     -- custom filetype for my little language
     vim.filetype.add({ extension = { zn = "zen" } })
