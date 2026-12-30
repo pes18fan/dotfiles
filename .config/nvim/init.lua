@@ -2,6 +2,8 @@
 --*-* My neovim config *-*--
 ----------------------------
 
+assert(vim.fn.has("nvim-0.13") ~= 0, "init.lua: unsupported nvim version!")
+
 local map = vim.keymap.set
 local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
