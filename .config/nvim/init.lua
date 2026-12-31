@@ -44,7 +44,9 @@ do
     vim.o.infercase = true
 
     -- Misc
-    vim.o.completeopt = "menu,menuone,noinsert,fuzzy,popup"
+    vim.o.completeopt = {
+        "menu", "menuone", "noinsert", "fuzzy", "popup"
+    }                                 -- Completion options
     vim.o.confirm = true              -- If attempting to close an unsaved file ask if you wanna save it
     vim.o.exrc = true                 -- Project-local configs
     vim.o.jumpoptions = "clean,stack" -- Make jumplist a stack
@@ -128,16 +130,13 @@ do
 
     -- Lsps!
     vim.lsp.enable({
-        "clangd",   -- C, C++
-        "gopls",    -- Go
-        "lua_ls",   -- Lua
-        "ocamllsp", -- OCaml
-        "ols",      -- Odin
-        "ts_ls",    -- Typescript, Javascript
-        "tinymist", -- Typst
-        "ty",       -- Python
-        "superhtml",
-        "zls",      -- Zig
+        "clangd", -- C, C++
+        "gopls",  -- Go
+        "lua_ls", -- Lua
+        "ols",    -- Odin
+        "ts_ls",  -- Typescript, Javascript
+        "ty",     -- Python
+        "zls",    -- Zig
     })
 end
 
@@ -205,16 +204,16 @@ do
     map("n", "<leader>q", function()
         for _, win in ipairs(vim.fn.getwininfo()) do
             if win.quickfix == 1 then
-                vim.cmd("cclose")
+                vim.cmd.cclose()
                 return
             end
         end
-        vim.cmd("copen")
+        vim.cmd.copen()
     end, { desc = "Toggle quickfix list" })
     map("n", "<leader>;", function()
         for _, win in ipairs(vim.fn.getwininfo()) do
             if win.loclist == 1 then
-                vim.cmd("lclose")
+                vim.cmd.lclose()
                 return
             end
         end
@@ -278,7 +277,7 @@ do
                     })
                 end
 
-                vim.cmd("startinsert")
+                vim.cmd.startinsert()
             else
                 vim.api.nvim_win_hide(state.win)
             end
@@ -334,9 +333,9 @@ do
                 local name, kind = args.data.spec.name, args.data.kind
                 if name == "nvim-treesitter" and kind == "update" then
                     if not args.data.active then
-                        vim.cmd("packadd nvim-treesitter")
+                        vim.cmd.packadd("nvim-treesitter")
                     end
-                    vim.cmd("TSUpdate")
+                    vim.cmd.TSUpdate()
                 end
             end
         })
@@ -359,7 +358,7 @@ do
     -- Prefer default theme and use 256 colors in TTY (linux VT)
     local in_tty = vim.env.TERM and vim.env.TERM:match("^linux")
     if not in_tty then
-        vim.cmd("colorscheme catppuccin-nvim")
+        vim.cmd.colorscheme("catppuccin-nvim")
     else
         vim.o.termguicolors = false
     end
