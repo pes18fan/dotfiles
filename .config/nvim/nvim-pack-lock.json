@@ -1,5 +1,10 @@
 {
   "plugins": {
+    "canola.nvim": {
+      "rev": "622c5352259b2bb75ec0ef935a777053e70145cd",
+      "src": "https://github.com/barrettruth/canola.nvim",
+      "version": "'canola'"
+    },
     "catppuccin": {
       "rev": "0fc09c2756ba025daca0ade5134665cadd78c5c9",
       "src": "https://github.com/catppuccin/nvim"
@@ -35,10 +40,6 @@
     "nvim-treesitter": {
       "rev": "cd617932b93b88306d0e54dfd74b1b79e94ab17a",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
-    },
-    "oil.nvim": {
-      "rev": "4111fbea7a68b1f64527f3e531f78be895b286ee",
-      "src": "https://github.com/stevearc/oil.nvim"
     }
   }
 }

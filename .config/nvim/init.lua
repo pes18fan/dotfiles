@@ -343,16 +343,16 @@ do
 
     -- All plugins!
     vim.pack.add({
-        { src = gh "catppuccin/nvim", name = "catppuccin" }, -- Cute theme :D
-        gh "j-hui/fidget.nvim",                              -- Little eye candy for notifications :)
-        gh "lewis6991/gitsigns.nvim",                        -- Git info in editor, staging hunks
-        gh "nvim-mini/mini.completion",                      -- Autocomplete
-        gh "nvim-mini/mini.icons",                           -- Icon pack
-        gh "nvim-mini/mini.pick",                            -- Fuzzy finder
-        gh "nvim-mini/mini.statusline",                      -- Statusline
-        gh "neovim/nvim-lspconfig",                          -- LSP config defaults
-        gh "nvim-treesitter/nvim-treesitter",                -- Overengineered syntax highlighting
-        gh "stevearc/oil.nvim",                              -- File explorer
+        { src = gh "catppuccin/nvim",         name = "catppuccin" }, -- Cute theme :D
+        { src = gh "barrettruth/canola.nvim", version = "canola" },  -- File explorer (oil.nvim fork)
+        gh "j-hui/fidget.nvim",                                      -- Little eye candy for notifications :)
+        gh "lewis6991/gitsigns.nvim",                                -- Git info in editor, staging hunks
+        gh "nvim-mini/mini.completion",                              -- Autocomplete
+        gh "nvim-mini/mini.icons",                                   -- Icon pack
+        gh "nvim-mini/mini.pick",                                    -- Fuzzy finder
+        gh "nvim-mini/mini.statusline",                              -- Statusline
+        gh "neovim/nvim-lspconfig",                                  -- LSP config defaults
+        gh "nvim-treesitter/nvim-treesitter",                        -- Overengineered syntax highlighting
     })
 
     -- Prefer default theme and use 256 colors in TTY (linux VT)
@@ -365,12 +365,13 @@ do
 
     do
         require("mini.icons").setup()
-        require("oil").setup({
-            view_options = {
-                show_hidden = true,
-            },
-        })
-        map("n", "-", "<cmd>Oil<CR>", { desc = "Open oil.nvim" })
+        vim.g.canola = {
+            hidden = {
+                enabled = false,
+            }
+        }
+        vim.api.nvim_set_hl(0, "CanolaDir", { link = "Directory" })
+        map("n", "-", "<cmd>Canola<CR>", { desc = "Open file explorer" })
     end
 
     do
