@@ -25,8 +25,8 @@ do
     vim.o.pumborder = "single"
     vim.o.pumheight = 10
     vim.o.pummaxwidth = 40
-    vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top
-    vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it
+    vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top.
+    vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it.
     vim.o.signcolumn = "yes"
     vim.o.winborder = "single" -- Set border for floating windows.
     vim.o.wrap = false         -- Don't use word wrapping.
@@ -41,8 +41,8 @@ do
 
     -- Search options
     vim.o.hlsearch = false  -- Disable the noisy highlighting of the search results.
-    vim.o.ignorecase = true -- Make search not be case-sensitive
-    vim.o.smartcase = true  -- ..unless a capital letter is in search
+    vim.o.ignorecase = true -- Make search not be case-sensitive...
+    vim.o.smartcase = true  -- ..unless a capital letter is in search.
     vim.o.infercase = true
 
     -- Misc
@@ -94,7 +94,7 @@ do
         local lsp_group = augroup("p18f.lsp", { clear = true })
         autocmd("BufWritePre", {
             group = lsp_group,
-            -- Format on save when a LSP that supports formatting is attached
+            -- Format on save when a LSP that supports formatting is attached.
             callback = function(args)
                 local clients = vim.lsp.get_clients({
                     bufnr = args.buf,
@@ -120,13 +120,13 @@ do
         do
             local misc_group = augroup("p18f.misc", { clear = true })
 
-            -- Highlight when yanking text, very cool
+            -- Highlight when yanking text, very cool!
             autocmd("TextYankPost", {
                 group = misc_group,
                 callback = function() vim.hl.hl_op() end,
             })
 
-            -- Resize all windows appropriately when nvim is resized
+            -- Resize all windows appropriately when nvim is resized.
             autocmd("VimResized", {
                 group = misc_group,
                 command = "wincmd ="
@@ -183,15 +183,11 @@ do
 
     -- Split mappings. The horizontal '-' to represent a horizontal split, and
     -- '\' for :vsplit as that key has the vertical '|'.
-    map("n", "<leader>-", ":split<CR>", { desc = "Split horizontally" })
-    map("n", "<leader>\\", ":vsplit<CR>", { desc = "Split vertically" })
+    map("n", "<leader>-", "<cmd>split<CR>", { desc = "Split horizontally" })
+    map("n", "<leader>\\", "<cmd>vsplit<CR>", { desc = "Split vertically" })
 
     -- Double Esc to go to normal mode from terminal.
     map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Go to normal mode from terminal" })
-
-    -- Delete a matching pair of something.
-    map("n", "<leader>dm", "mz%x`zx",
-        { desc = "Delete a matching pair of the character under the cursor" })
 
     -- Reselect after indenting. Useful QoL upgrade.
     map("v", "<", "<gv", { desc = "Indent left and reselect" })
@@ -430,7 +426,9 @@ do
     })
 
     -- If in TTY (linux VT), avoid 24-bit color and catppuccin.
-    local in_tty = vim.env.TERM and vim.env.TERM:match("^linux")
+    local in_tty = vim.env.TERM
+        and vim.env.TERM:match("^linux")
+        and not vim.g.neovide
     if not in_tty then
         vim.cmd.colorscheme("catppuccin-nvim")
     else
@@ -440,13 +438,17 @@ do
     do
         require("mini.icons").setup()
         vim.g.canola = {
-            hidden = {
-                enabled = false,
-            }
+            hidden = { enabled = false },
+
+            -- Canola doesn't allow recursive directory deletion by default.
+            delete = { recursive = true },
         }
+
         -- Canola doesn't use the same highlight group for directories as Oil,
         -- so it looks off. Need to fix that manually.
         vim.api.nvim_set_hl(0, "CanolaDir", { link = "Directory" })
+
+        -- Classic vinegar-style mapping.
         map("n", "-", "<cmd>Canola<CR>", { desc = "Open file explorer" })
     end
 
