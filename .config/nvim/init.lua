@@ -2,6 +2,7 @@
 --*-* My neovim config *-*--
 ----------------------------
 
+-- Currently the config only supports nvim 0.13 or up.
 assert(vim.fn.has("nvim-0.13") ~= 0, "init.lua: unsupported nvim version!")
 
 local map = vim.keymap.set
@@ -12,65 +13,69 @@ local augroup = vim.api.nvim_create_augroup
 -- General settings --
 ----------------------
 do
-    vim.loader.enable()               -- faster startup
-    require("vim._core.ui2").enable() -- better cmdline/messages
+    vim.loader.enable()               -- Faster startup.
+    require("vim._core.ui2").enable() -- Better cmdline/messages; will be default in 0.14.
 
     -- Visual
-    vim.o.number = true         -- Enable line numbers
-    vim.o.relativenumber = true -- Relative line numbers
+    vim.o.number = true         -- Enable line numbers.
+    vim.o.relativenumber = true -- Relative line numbers.
     vim.o.colorcolumn = "80"
-    vim.o.cursorline = true     -- Highlight the line the cursor is on
-    vim.o.foldlevelstart = 99   -- Always unfold everything in a new buffer
+    vim.o.cursorline = true     -- Highlight the line the cursor is on.
+    vim.o.foldlevelstart = 99   -- Always unfold everything in a new buffer.
     vim.o.pumborder = "single"
     vim.o.pumheight = 10
     vim.o.pummaxwidth = 40
     vim.o.scrolloff = 12       -- Never have less than 12 characters at the bottom or top
     vim.o.showmode = false     -- Don't show mode in cmdline, statusline already shows it
     vim.o.signcolumn = "yes"
-    vim.o.winborder = "single" -- set border for floating windows
-    vim.o.wrap = false         -- Don't use word wrapping
+    vim.o.winborder = "single" -- Set border for floating windows.
+    vim.o.wrap = false         -- Don't use word wrapping.
 
     -- Indenting
-    vim.o.expandtab = true -- Turn tabs into spaces
-    vim.o.list = true      -- Show tabs and spaces explicitly
+    vim.o.expandtab = true -- Turn tabs into spaces.
+    vim.o.list = true      -- Show tabs and spaces explicitly.
     vim.o.shiftwidth = 4
+    vim.o.smartindent = true
     vim.o.softtabstop = 4
     vim.o.tabstop = 4
 
     -- Search options
-    vim.o.hlsearch = false
+    vim.o.hlsearch = false  -- Disable the noisy highlighting of the search results.
     vim.o.ignorecase = true -- Make search not be case-sensitive
     vim.o.smartcase = true  -- ..unless a capital letter is in search
     vim.o.infercase = true
 
     -- Misc
-    vim.o.completeopt = {
-        "menu", "menuone", "noinsert", "fuzzy", "popup"
-    }                                 -- Completion options
-    vim.o.confirm = true              -- If attempting to close an unsaved file ask if you wanna save it
-    vim.o.exrc = true                 -- Project-local configs
-    vim.o.jumpoptions = "clean,stack" -- Make jumplist a stack
-    vim.o.splitbelow = true           -- Splitting puts the window below
-    vim.o.splitright = true           -- Vsplit puts the window to the right
-    vim.o.timeoutlen = 300            -- How long it takes before a mapping times out
-    vim.o.undofile = true             -- Allow persistent undo
-    vim.o.updatetime = 250            -- Default is 4000 which is really unresponsive
-    vim.opt.shortmess:append("c")     -- Filter out all the autocompletion messages
+    vim.o.completeopt = { "menu", "menuone", "noinsert", "fuzzy", "popup" } -- Completion options.
+    vim.o.confirm = true                                                    -- If attempting to close an unsaved file ask if you wanna save it.
+    vim.o.exrc = true                                                       -- Allow project-local configs. Safe because of :trust.
+    vim.o.jumpoptions = { "clean", "stack" }                                -- Make jumplist a stack.
+    vim.o.splitbelow = true                                                 -- :split puts the window below.
+    vim.o.splitright = true                                                 -- :vsplit puts the window to the right.
+    vim.o.timeoutlen = 300                                                  -- How long it takes before a mapping times out.
+    vim.o.undofile = true                                                   -- Allow persistent undo.
+    vim.o.updatetime = 250                                                  -- Default is 4000 which is really unresponsive.
+    vim.opt.shortmess:append("c")                                           -- Filter out all the autocompletion messages.
 
-    -- custom filetype for my little language
+    -- Custom filetype for my little language.
     vim.filetype.add({ extension = { zn = "zen" } })
 
-    -- Diagnostic setup
-    -- Some opts stolen from minimax :P
+    -- Diagnostic setup.
     vim.schedule(function()
-        local severity = vim.diagnostic.severity
+        -- Set handlers for the location list update.
+        local function refresh_loclist(bufnr)
+            for _, win in ipairs(vim.fn.getwininfo()) do
+                if win.loclist == 0 and vim.api.nvim_win_get_buf(win.winid) == bufnr then
+                    vim.diagnostic.setloclist({ winnr = win.winid, open = false })
+                end
+            end
+        end
         vim.diagnostic.handlers.loclist = {
-            show = function()
-                local winid = vim.api.nvim_get_current_win()
-                vim.diagnostic.setloclist({ open = false })
-                vim.api.nvim_set_current_win(winid)
-            end,
+            show = function(_, bufnr) refresh_loclist(bufnr) end,
+            hide = function(_, bufnr) refresh_loclist(bufnr) end,
         }
+
+        local severity = vim.diagnostic.severity
         vim.diagnostic.config({
             signs = {
                 priority = 9999,
@@ -101,7 +106,7 @@ do
             end
         })
 
-        -- Filetype specific stuff
+        -- Filetype specific stuff.
         local filetype_group = augroup("p18f.filetype", { clear = true })
         autocmd("FileType", {
             group = filetype_group,
@@ -111,6 +116,7 @@ do
             end
         })
 
+        -- Miscellaneous autocmds.
         do
             local misc_group = augroup("p18f.misc", { clear = true })
 
@@ -124,6 +130,20 @@ do
             autocmd("VimResized", {
                 group = misc_group,
                 command = "wincmd ="
+            })
+
+            -- Clear directories from the arglist on start.
+            -- Useful when I do `nvim .` for instance, I don't really want `.`
+            -- to stay in the arglist.
+            autocmd("VimEnter", {
+                callback = function()
+                    for _, arg in ipairs(vim.v.argf) do
+                        if vim.fn.isdirectory(arg) == 1 then
+                            vim.cmd("%argdelete")
+                            break
+                        end
+                    end
+                end
             })
         end
     end
@@ -144,43 +164,46 @@ end
 -- General keymaps --
 ---------------------
 do
-    -- map <space> as the leader
+    -- Map <space> as the leader.
     vim.g.mapleader = " "
 
-    -- move highlighted stuff around effortlessly pressing J and K
+    -- Move selected stuff up and down.
     map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move highlighted text down one line" })
     map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move highlighted text up one line" })
 
     -- Append next line at the front of current line. Pressing J in normal mode
-    -- already does so, but this one does it without moving the cursor to the end
-    -- of the line
+    -- already does so, but this one does it without moving the cursor to the
+    -- end of the line.
     map("n", "J", "mzJ`z",
         { desc = "Append next line to front of current line without moving cursor" })
 
-    -- Press <leader>s to start replacing the word you pressed that on
+    -- Press <leader>s to start replacing the word you pressed that on.
     map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
         { desc = "Replace all occurences of word under cursor" })
 
-    -- Split easily
+    -- Split mappings. The horizontal '-' to represent a horizontal split, and
+    -- '\' for :vsplit as that key has the vertical '|'.
     map("n", "<leader>-", ":split<CR>", { desc = "Split horizontally" })
     map("n", "<leader>\\", ":vsplit<CR>", { desc = "Split vertically" })
 
-    -- Double esc to go to normal mode from terminal
+    -- Double Esc to go to normal mode from terminal.
     map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Go to normal mode from terminal" })
 
-    -- Delete a matching pair of something
-    map("n", "<leader>m", "mz%x`zx",
+    -- Delete a matching pair of something.
+    map("n", "<leader>dm", "mz%x`zx",
         { desc = "Delete a matching pair of the character under the cursor" })
 
-    -- Reselect after indenting
+    -- Reselect after indenting. Useful QoL upgrade.
     map("v", "<", "<gv", { desc = "Indent left and reselect" })
     map("v", ">", ">gv", { desc = "Indent right and reselect" })
 
-    -- Work with system clipboard
-    map("v", "<leader>y", [["+y]], { desc = "Yank to system clipboard (register \"+)" })
-    map("n", "<leader>p", [["+p]], { desc = "Put from system clipboard (register \"+)" })
+    -- Work with system clipboard.
+    map("v", "gy", [["+y]], { desc = "Yank to system clipboard (register \"+)" })
+    map("n", "gp", [["+p]], { desc = "Put from system clipboard (register \"+)" })
+    map("n", "gP", [["+P]],
+        { desc = "Put from system clipboard before the cursor (register \"+)" })
 
-    -- Remap some defaults to be more 'sane'
+    -- Remap some defaults to be less hard on my hands.
     map("n", "<C-'>", "<C-^>", { desc = "Switch to alternate file" })
     map("i", "<C-c>", function()
         if vim.fn.complete_info().selected ~= -1 then
@@ -190,8 +213,13 @@ do
         end
     end, { expr = true, desc = "Accept completion item if menu is open" })
 
-    -- For some reason <CR> accepts completion as well and can't be directly
-    -- disabled, so need this workaround
+    -- Make a tag jump add to the jumplist too.
+    -- I know <C-t> exists, but it doesn't need to. And is too hard to reach.
+    map("n", "<C-]>", "m'<C-]>",
+        { desc = "Jump to a tag, appending current location to jumplist" })
+
+    -- For some reason <CR> accepts completion and can't be directly disabled,
+    -- so we need this workaround.
     map("i", "<CR>", function()
         if vim.fn.complete_info().selected ~= -1 then
             return "<C-e><CR>"
@@ -200,7 +228,50 @@ do
         end
     end, { expr = true })
 
-    -- Quickfix and location list mappings
+    -- Arglist stuff.
+    do
+        map("n", "<leader>a", function()
+            vim.cmd.argadd()
+            vim.cmd.argdedupe()
+            vim.cmd.args()
+        end, { desc = "Add to argument list and dedupe" })
+        map("n", "<leader>d", function()
+            local idx = vim.v.count
+            if idx == 0 then
+                vim.cmd("%argdelete")
+            else
+                vim.cmd(idx .. "argdelete")
+            end
+            vim.cmd.args()
+        end, { desc = "Delete current or [count]th buffer from arglist" })
+
+        -- Make the arglist 'wrap around'. Should probably be the default
+        -- honestly.
+        local function argmove(delta)
+            local n = vim.fn.argc()
+            if n == 0 then return end
+
+            local i = vim.fn.argidx()
+            if i < 0 then
+                i = delta > 0 and -1 or 0
+            end
+
+            i = (i + delta) % n
+            vim.cmd.argument(i + 1)
+        end
+
+        -- Override builtin unimpaired arglist mappings to "wrap around".
+        vim.keymap.set("n", "]a", function()
+            argmove(vim.v.count1)
+            vim.cmd.args()
+        end)
+        vim.keymap.set("n", "[a", function()
+            argmove(-vim.v.count1)
+            vim.cmd.args()
+        end)
+    end
+
+    -- Quickfix and location list toggle mappings.
     map("n", "<leader>q", function()
         for _, win in ipairs(vim.fn.getwininfo()) do
             if win.quickfix == 1 then
@@ -217,7 +288,9 @@ do
                 return
             end
         end
-        vim.cmd("silent! lopen") -- silent to avoid it screaming about "NO LOCATION LIST"
+
+        -- Silent to avoid it screaming about "NO LOCATION LIST"...
+        vim.cmd("silent! lopen")
     end, { desc = "Show diagnostics in location list if there are any, or close it" })
 end
 
@@ -260,7 +333,7 @@ do
                     })
                 end
 
-                -- Start terminal if not already running in buffer
+                -- Start terminal if not already running in buffer.
                 if vim.bo[state.buf].buftype ~= "terminal" then
                     vim.fn.jobstart(cmd, {
                         term = true,
@@ -303,14 +376,14 @@ do
         return "https://github.com/" .. name
     end
 
-    -- Autocmds dealing with plugins
+    -- Autocmds dealing with plugins.
     do
         local nvim_treesitter_group = augroup("p18f.plugin.nvim-treesitter", { clear = true })
 
-        -- Setup treesitter alongside its indentation and folds
+        -- Setup treesitter alongside its indentation and folds.
         -- NOTE: Eventually neovim will probably upstream nvim-treesitter's
         -- indentexpr, at that point this autocmd should move outside of this
-        -- augroup
+        -- augroup.
         autocmd("FileType", {
             group = nvim_treesitter_group,
             callback = function(args)
@@ -327,6 +400,7 @@ do
             end
         })
 
+        -- Update treesitter parsers on plugin update.
         autocmd("PackChanged", {
             group = nvim_treesitter_group,
             callback = function(args)
@@ -355,7 +429,7 @@ do
         gh "nvim-treesitter/nvim-treesitter",                        -- Overengineered syntax highlighting
     })
 
-    -- Prefer default theme and use 256 colors in TTY (linux VT)
+    -- If in TTY (linux VT), avoid 24-bit color and catppuccin.
     local in_tty = vim.env.TERM and vim.env.TERM:match("^linux")
     if not in_tty then
         vim.cmd.colorscheme("catppuccin-nvim")
@@ -370,6 +444,8 @@ do
                 enabled = false,
             }
         }
+        -- Canola doesn't use the same highlight group for directories as Oil,
+        -- so it looks off. Need to fix that manually.
         vim.api.nvim_set_hl(0, "CanolaDir", { link = "Directory" })
         map("n", "-", "<cmd>Canola<CR>", { desc = "Open file explorer" })
     end
@@ -379,12 +455,28 @@ do
         pick.setup()
         map("n", "<leader>f", pick.builtin.files, { desc = "Open file picker" })
         map("n", "<leader>/", pick.builtin.grep_live, { desc = "Open live grep" })
+
+        -- Simple picker for the arglist.
+        map("n", "<leader>m", function()
+            pick.start({
+                source = {
+                    items = vim.fn.argv,
+                    name = "Arglist",
+                    choose = function(item)
+                        local target = pick.get_picker_state().windows.target
+                        vim.api.nvim_win_call(target, function()
+                            vim.cmd.edit(vim.fn.fnameescape(item))
+                        end)
+                    end
+                }
+            })
+        end, { desc = "Open arglist picker" })
     end
 
     require("mini.statusline").setup()
     require("mini.completion").setup()
 
-    -- eye candy!
+    -- Some eye candy!
     require("fidget").setup({
         notification = {
             override_vim_notify = true,

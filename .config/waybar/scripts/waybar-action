@@ -1,8 +1,11 @@
 #!/bin/sh
+# Just a simple script used alongide waybar to launch various applications.
 set -eu
 
+# Check if a certain command exists.
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# Run the command provided in the args in a terminal.
 run_term() {
     if have foot; then exec foot -e "$@"; fi
     if have ghostty; then exec ghostty -e "$@"; fi
@@ -11,6 +14,7 @@ run_term() {
     exit 1
 }
 
+# Run a dmenu-like picker, taking entries from stdin.
 menu() {
     if have fuzzel; then exec fuzzel --dmenu; fi
     if have rofi; then exec rofi -dmenu; fi
@@ -18,6 +22,7 @@ menu() {
     return 1
 }
 
+# Run an application launcher.
 launcher() {
     if have fuzzel; then exec fuzzel; fi
     if have rofi; then exec rofi -show drun; fi
@@ -25,6 +30,7 @@ launcher() {
     exit 1
 }
 
+# Open a network connection editor.
 network() {
     if have nmtui; then run_term nmtui; fi
     if have nm-connection-editor; then exec nm-connection-editor; fi
@@ -32,6 +38,7 @@ network() {
     exit 1
 }
 
+# Open a bluetooth connection manager.
 bluetooth() {
     if have blueman-manager; then exec blueman-manager; fi
     if have bluetuith; then run_term bluetuith; fi
@@ -39,6 +46,7 @@ bluetooth() {
     exit 1
 }
 
+# Open an audio settings manager.
 audio() {
     if have pavucontrol; then exec pavucontrol; fi
     if have pulsemixer; then run_term pulsemixer; fi
@@ -46,6 +54,8 @@ audio() {
     exit 1
 }
 
+# Use a dmenu-like picker to take power options from stdin, and act on the
+# one that is chosen.
 power() {
     choice=$(printf '%s\n' Lock Logout Reboot Shutdown Suspend | menu) || exit 0
     case "$choice" in

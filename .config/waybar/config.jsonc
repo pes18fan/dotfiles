@@ -10,6 +10,7 @@
             "niri/language", "backlight", "pulseaudio",
             "network", "bluetooth", "battery", "idle_inhibitor", "power-profiles-daemon", "custom/power"
         ],
+    // Gotta make the mouse experience a bit easier.
     "custom/launcher": {
         "format": "󰀻",
         "on-click": "sh ~/.config/waybar/scripts/waybar-action launcher",
@@ -20,6 +21,7 @@
     },
     "niri/window": {
         "format": "{}",
+        // Truncate the title to 60 characters.
         "rewrite": {
             "^(.{60}).*$": "$1..."
         }

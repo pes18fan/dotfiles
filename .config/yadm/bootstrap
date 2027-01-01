@@ -1,4 +1,8 @@
 #!/bin/sh
+# A very simple script for "bootstrapping" my setup. It doesn't really
+# bootstrap much as it doesn't download anything, in order to stay OS-agnostic.
+# Its main purpose is simply to check if the system has everything necessary
+# for the current dotfiles config to work without a hitch.
 set -e
 
 bail() {

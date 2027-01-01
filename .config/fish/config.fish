@@ -1,3 +1,4 @@
+# Keep the vim habits.
 fish_vi_key_bindings
 
 ## env vars
@@ -6,8 +7,11 @@ if command --query helium-browser
     set --export BROWSER helium-browser
 end
 
+# Editor settings.
 if command --query nvim
     set --export EDITOR nvim
+
+    # Prefer using --clean, to ensure we don't run random plugins as root.
     set --export SUDO_EDITOR "nvim --clean"
 else if command --query vim
     set --export EDITOR vim
@@ -16,6 +20,7 @@ else
     set --export EDITOR vi
 end
 
+# SSH auth thing. Don't quite get it, but is needed for Radicle.
 if not set --query SSH_AUTH_SOCK
     set --export SSH_AUTH_SOCK $XDG_RUNTIME_DIR/ssh-agent.socket
 end
@@ -34,18 +39,22 @@ if command --query zoxide
     zoxide init fish | source
 end
 
-## Aliases
+## Aliases and wrappers for some commands.
 
 alias la "ls -a"
 alias ll "ls -l"
-alias rm "rm -i" # Good idea to avoid accidentally annihilating files
 
+# Force confirmation, to avoid accidentally annihilating files.
+alias rm "rm -i" 
+
+# Gotta have a neofetch!
 if command --query fastfetch
     function neofetch --wraps="fastfetch"
         fastfetch --config neofetch $argv
     end
 end
 
+# Replace ls with eza if available. Very good for QoL.
 if command --query eza
     function ls --wraps="eza"
         eza $argv
@@ -68,6 +77,8 @@ function fish_greeting
     printf "%s\n\n" "$GREETING"
 end
 
+# Check if a command exists. If it does, return 0, otherwise print an error
+# saying it should be installed and return 1.
 # param 1: command name
 function require
     if not command --query $argv[1]
@@ -78,7 +89,7 @@ function require
     return 0
 end
 
-# Run lazygit on the yadm repo
+# Simply a wrapper to run lazygit on my yadm repository.
 function lyd
     require yadm; or return 1
     require lazygit; or return 1
@@ -86,8 +97,8 @@ function lyd
     yadm enter lazygit
 end
 
-# Function to compile and run various types of source files
-# Only works for relative links
+# Function to compile and run various types of source files.
+# Only works for relative links.
 # Param 1: The path to the file
 # If extra arguments are passed, those will go to the compiler or interpreter
 function run
@@ -145,7 +156,7 @@ function run
     end
 end
 
-# Same as run but reruns when the file changes.
+# Same as [run] but reruns when the file changes.
 # Requires the inotifywait command to be available.
 # Param 1: filename
 function wrun
@@ -159,16 +170,15 @@ function wrun
     end
 end
 
-# Function to make a directory and switch to it
-# Simple but quite useful
+# Function to make a directory and switch to it.
 # Param 1: name of directory
 function mkcd --wraps="mkdir"
     mkdir -p $argv[1] $argv[2..]
     and cd $argv[1]
 end
 
-# Create a temporary scratch workspace (directory) and open a shell in it
-# Once you close the shell the entire directory will be deleted
+# Create a temporary scratch workspace (directory) and open a shell in it. Once
+# you close the shell the entire directory will be deleted.
 # Provide the -r or --record flag to record the session in a text file. This
 # functionality needs asciinema to be installed.
 function scr
@@ -208,8 +218,8 @@ function scr
     rm -rf $SCRATCH_DIR
 end
 
-# Copy the current scratch workspace to $HOME
-# Only works when within a scratch workspace, of course
+# Copy the current scratch workspace created by [scr] to $HOME.
+# Only works when within a scratch workspace, of course.
 function scrsave
     if not test -n "$SCRATCH_WORKSPACE"
         echo "not in a scratch workspace!"

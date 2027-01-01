@@ -1,5 +1,6 @@
 input {
     keyboard {
+        // Use EurKey and Nepali layouts.
         xkb {
             layout "eu,np"
         }
@@ -17,6 +18,8 @@ input {
 
     warp-mouse-to-focus
 
+    // Ensure there's no random jumpiness when focusing on a window that's not
+    // fully in view.
     focus-follows-mouse max-scroll-amount="0%"
 }
 
@@ -28,6 +31,7 @@ environment {
 layout {
     gaps 8
 
+    // I don't really like centering too much.
     center-focused-column "never"
 
     preset-column-widths {
@@ -44,10 +48,12 @@ layout {
     }
 }
 
+// Matugen generated colors.
 include "colors.kdl"
 
+// Startup applications follow.
 spawn-at-startup "waybar"
-spawn-at-startup "foot" "--server"
+spawn-at-startup "foot" "--server" // Terminals launch as footclient, for fast startup.
 spawn-at-startup "awww-daemon"
 spawn-at-startup "mako"
 spawn-at-startup "hypridle"
@@ -58,6 +64,9 @@ hotkey-overlay {
     skip-at-startup
 }
 
+// Window decorations make the thing look quite ugly.
+// This does mean that using with a mouse is slightly more annoying. Maybe
+// need to find a way around that later on.
 prefer-no-csd
 
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
@@ -66,25 +75,27 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
     Mod+O { toggle-overview; }
 
-    Mod+Return hotkey-overlay-title="Open a Terminal: footclient" { spawn "footclient"; }
-    Mod+Space hotkey-overlay-title="Run an Application: fuzzel"   { spawn "fuzzel"; }
-    Super+Alt+L hotkey-overlay-title="Lock the Screen: hyprlock"  { spawn-sh "pidof hyprlock || hyprlock"; }
+    // The staples.
+    Mod+Return  hotkey-overlay-title="Open a Terminal: footclient"  { spawn    "footclient"; }
+    Mod+Space   hotkey-overlay-title="Run an Application: fuzzel"   { spawn    "fuzzel"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen: hyprlock"    { spawn-sh "pidof hyprlock || hyprlock"; }
 
+    // Bindings for the XF86 keys.
     XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+" "-l" "1.0"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05-"; }
     XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
     XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
-
     XF86AudioPlay        allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioStop        allow-when-locked=true { spawn "playerctl" "stop"; }
     XF86AudioPrev        allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioNext        allow-when-locked=true { spawn "playerctl" "next"; }
-
     XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
 
-    // Dismiss notifications
+    // Dismiss notifications all at once.
     Mod+Q hotkey-overlay-title="Dismiss notifications (makoctl)" { spawn "makoctl" "dismiss"; }
+
+    // General window management stuff next.
 
     Mod+W repeat=false { close-window; }
 
@@ -183,11 +194,12 @@ binds {
     Mod+Shift+8 { move-column-to-workspace 8; }
     Mod+Shift+9 { move-column-to-workspace 9; }
 
+    // These next four are useful for the occasional case where you do want
+    // a tiling-like situation with windows stuffed together.
     Mod+BracketLeft  { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
-
-    Mod+Comma  { consume-window-into-column; }
-    Mod+Period { expel-window-from-column; }
+    Mod+Comma        { consume-window-into-column; }
+    Mod+Period       { expel-window-from-column; }
 
     Mod+R       { switch-preset-column-width; }
     Mod+Shift+R { switch-preset-column-width-back; }
@@ -195,7 +207,10 @@ binds {
     Mod+Ctrl+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R       { reset-window-height; }
 
+    // Just make the window fill the whole 'viewport'.
     Mod+F       { maximize-column; }
+
+    // Make the window's content fill the entire screen.
     Mod+Shift+F { fullscreen-window; }
 
     // While maximize-column leaves gaps and borders around the window,
@@ -208,13 +223,12 @@ binds {
     // columns. Makes the column "fill the rest of the space".
     Mod+Ctrl+F { expand-column-to-available-width; }
 
-    Mod+C { center-column; }
-
+    Mod+C      { center-column; }
     Mod+Ctrl+C { center-visible-columns; }
 
-    Mod+Minus { set-column-width "-10%"; }
-    Mod+Equal { set-column-width "+10%"; }
-
+    // Resizing binds.
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
     Mod+Shift+Minus { set-window-height "-10%"; }
     Mod+Shift+Equal { set-window-height "+10%"; }
 
@@ -230,6 +244,7 @@ binds {
     // Switch keyboard layouts.
     Mod+grave { switch-layout "next"; }
 
+    // Screenshot binds.
     Print      hotkey-overlay-title="Take a screenshot of a region"         { screenshot; }
     Ctrl+Print hotkey-overlay-title="Take a screenshot of the whole screen" { screenshot-screen; }
     Alt+Print  hotkey-overlay-title="Take a screenshot of a window"         { screenshot-window; }
@@ -245,7 +260,7 @@ binds {
     // is active.
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
 
-    Mod+Shift+E     { quit; }
+    // Quit niri.
     Ctrl+Alt+Delete { quit; }
 
     // Powers off the monitors. To turn them back on, do any input like moving
