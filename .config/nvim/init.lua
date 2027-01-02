@@ -137,20 +137,6 @@ do
                 group = misc_group,
                 command = "wincmd ="
             })
-
-            -- Clear directories from the arglist on start.
-            -- Useful when I do `nvim .` for instance, I don't really want `.`
-            -- to stay in the arglist.
-            autocmd("VimEnter", {
-                callback = function()
-                    for _, arg in ipairs(vim.v.argf) do
-                        if vim.fn.isdirectory(arg) == 1 then
-                            vim.cmd("%argdelete")
-                            break
-                        end
-                    end
-                end
-            })
         end
     end
 
