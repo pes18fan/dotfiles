@@ -192,9 +192,6 @@ do
     map("n", "<leader>-", "<cmd>split<CR>", { desc = "Split horizontally" })
     map("n", "<leader>\\", "<cmd>vsplit<CR>", { desc = "Split vertically" })
 
-    -- Double Esc to go to normal mode from terminal.
-    map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Go to normal mode from terminal" })
-
     -- Reselect after indenting. Useful QoL upgrade.
     map("v", "<", "<gv", { desc = "Indent left and reselect" })
     map("v", ">", ">gv", { desc = "Indent right and reselect" })
