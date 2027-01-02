@@ -126,6 +126,12 @@ do
                 callback = function() vim.hl.hl_op() end,
             })
 
+            -- Enter insert mode automatically in terminal.
+            autocmd("TermOpen", {
+                group = misc_group,
+                callback = function() vim.cmd.startinsert() end,
+            })
+
             -- Resize all windows appropriately when nvim is resized.
             autocmd("VimResized", {
                 group = misc_group,
@@ -345,8 +351,6 @@ do
                         end
                     })
                 end
-
-                vim.cmd.startinsert()
             else
                 vim.api.nvim_win_hide(state.win)
             end
