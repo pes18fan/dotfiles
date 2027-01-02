@@ -429,7 +429,7 @@ do
     -- If in TTY (linux VT), avoid 24-bit color and catppuccin.
     local in_tty = vim.env.TERM
         and vim.env.TERM:match("^linux")
-        and not vim.g.neovide
+        and not (vim.fn.has("gui_running") == 1) -- TERM is 'linux' in a GUI.
     if not in_tty then
         vim.cmd.colorscheme("catppuccin-nvim")
     else
